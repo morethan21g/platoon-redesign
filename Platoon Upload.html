@@ -1355,10 +1355,7 @@ const UploadFlowA = ({ onBack, onDone }) => {
 
   // Form state
   const [step, setStep] = useState(1); // 1 | 2 | 'uploading'
-  const [sourceType, setSourceType] = useState('audio'); // audio | text | url
   const [file, setFile] = useState(null);
-  const [text, setText] = useState('');
-  const [url, setUrl] = useState('');
   const [type, setType] = useState('expert'); // expert | weekly | general
   const [title, setTitle] = useState('');
   const [language, setLanguage] = useState('English');
@@ -1384,12 +1381,7 @@ const UploadFlowA = ({ onBack, onDone }) => {
 
   // Step gating logic
   const hasStep2 = type === 'expert';
-  const step1Valid = useMemo(() => {
-    if (sourceType === 'audio') return !!file;
-    if (sourceType === 'text') return text.trim().length > 10;
-    if (sourceType === 'url') return /^https?:\/\/\S+/.test(url);
-    return false;
-  }, [sourceType, file, text, url]);
+  const step1Valid = useMemo(() => !!file, [file]);
 
   const goContinue = () => {
     if (!step1Valid) return;
@@ -1410,36 +1402,6 @@ const UploadFlowA = ({ onBack, onDone }) => {
       }
       setProgress(p);
     }, 260);
-  };
-
-  // ---------- source type cards ----------
-  const SourceCard = ({ k, icon, label, hint }) => {
-    const active = sourceType === k;
-    return (
-      <button onClick={() => setSourceType(k)} style={{
-        flex: 1, minWidth: 0, padding: '12px 14px',
-        background: active ? 'color-mix(in srgb, var(--accent) 8%, var(--surface))' : 'var(--surface)',
-        border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
-        borderRadius: 10, cursor: 'pointer', textAlign: 'left',
-        display: 'flex', alignItems: 'center', gap: 10,
-        color: 'var(--text)', fontFamily: 'inherit',
-        boxShadow: active ? '0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent)' : 'none',
-        transition: 'background 120ms, border-color 120ms, box-shadow 120ms',
-      }}>
-        <span style={{
-          width: 16, height: 16, borderRadius: 8,
-          border: `1.5px solid ${active ? 'var(--accent)' : 'var(--text-3)'}`,
-          display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-        }}>
-          {active && <span style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--accent)' }}/>}
-        </span>
-        <Icon name={icon} size={14} style={{ color: active ? 'var(--accent)' : 'var(--text-2)', flexShrink: 0 }}/>
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ fontSize: 13, fontWeight: 550, letterSpacing: -0.1 }}>{label}</div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-3)', marginTop: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{hint}</div>
-        </div>
-      </button>
-    );
   };
 
   // ---------- type card (Expert / Weekly / General) ----------
@@ -1534,7 +1496,7 @@ const UploadFlowA = ({ onBack, onDone }) => {
       </div>
       <h1 style={{ fontSize: 22, fontWeight: 600, letterSpacing: -0.4, margin: 0, marginBottom: 6 }}>Add New Interview</h1>
       <p style={{ fontSize: 13, color: 'var(--text-3)', margin: 0, marginBottom: 28 }}>
-        Upload an audio file, paste a transcript, or drop a meeting URL. {hasStep2 ? "We'll ask for expert details next." : "We'll process it and add it to your workspace."}
+        Drop in an audio recording or a text transcript. {hasStep2 ? "We'll ask for expert details next." : "We'll process it and add it to your workspace."}
       </p>
 
       {/* Stepper */}
@@ -1550,43 +1512,10 @@ const UploadFlowA = ({ onBack, onDone }) => {
       }}>
         {step === 1 && (
           <>
-            {/* Source Type */}
-            <Row label="Source Type" required>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <SourceCard k="audio" icon="mic" label="Audio File" hint="MP3, WAV, M4A…"/>
-                <SourceCard k="text" icon="file-text" label="Text Transcript" hint="Paste or type"/>
-                <SourceCard k="url" icon="link" label="Meeting URL" hint="Zoom, Meet, Teams"/>
-              </div>
+            {/* File upload — audio or transcript */}
+            <Row label="Source File" required hint="Audio recording or text transcript — we'll auto-detect and handle either.">
+              <DropZone file={file} onFile={setFile}/>
             </Row>
-
-            {/* Source-specific input */}
-            {sourceType === 'audio' && (
-              <Row label="Audio File" required>
-                <DropZone file={file} onFile={setFile}/>
-              </Row>
-            )}
-            {sourceType === 'text' && (
-              <Row label="Transcript" required hint="Any format — we'll parse speakers and timestamps.">
-                <textarea
-                  value={text} onChange={e => setText(e.target.value)}
-                  placeholder="Analyst: ...&#10;Expert: ...&#10;&#10;Or drop in a raw transcript — we'll figure it out."
-                  style={{ ...textareaStyle, minHeight: 160, fontFamily: 'ui-monospace, "SF Mono", monospace', fontSize: 12.5 }}
-                  onFocus={e => { e.target.style.borderColor = 'var(--accent)'; e.target.style.boxShadow = '0 0 0 3px color-mix(in oklch, var(--accent) 18%, transparent)'; }}
-                  onBlur={e => { e.target.style.borderColor = 'var(--border)'; e.target.style.boxShadow = 'none'; }}
-                />
-              </Row>
-            )}
-            {sourceType === 'url' && (
-              <Row label="Meeting URL" required hint="We'll fetch and transcribe the recording.">
-                <input
-                  type="url" value={url} onChange={e => setUrl(e.target.value)}
-                  placeholder="https://zoom.us/rec/share/…"
-                  style={inputStyle}
-                  onFocus={e => { e.target.style.borderColor = 'var(--accent)'; e.target.style.boxShadow = '0 0 0 3px color-mix(in oklch, var(--accent) 18%, transparent)'; }}
-                  onBlur={e => { e.target.style.borderColor = 'var(--border)'; e.target.style.boxShadow = 'none'; }}
-                />
-              </Row>
-            )}
 
             {/* Type */}
             <Row label="Type" required hint="Changes how we structure the output.">
@@ -1613,7 +1542,8 @@ const UploadFlowA = ({ onBack, onDone }) => {
             </Row>
 
             {/* Summary Language */}
-            <Row label="Summary Language" required>
+            <Row label="Summary Language" required hint="Language your notes and summaries are written in.">
+
               <Select
                 value={language} onChange={setLanguage}
                 options={[
@@ -1675,9 +1605,7 @@ const UploadFlowA = ({ onBack, onDone }) => {
               </button>
               {!step1Valid && (
                 <div style={{ fontSize: 11.5, color: 'var(--text-3)', textAlign: 'center', marginTop: 8 }}>
-                  {sourceType === 'audio' ? 'Drop an audio file to continue.' :
-                   sourceType === 'text' ? 'Paste at least a few lines of transcript.' :
-                   'Paste a valid meeting URL.'}
+                  Drop an audio or transcript file to continue.
                 </div>
               )}
             </div>
@@ -1858,6 +1786,18 @@ const Stepper = ({ step, hasStep2, onStepClick }) => {
 };
 
 // ============ DropZone ============
+const AUDIO_EXTS = ['mp3', 'wav', 'm4a', 'flac', 'aac', 'ogg', 'wma'];
+const TEXT_EXTS = ['txt', 'docx', 'doc', 'rtf', 'md', 'pdf', 'vtt', 'srt'];
+const detectKind = (f) => {
+  if (!f) return null;
+  const ext = (f.name.split('.').pop() || '').toLowerCase();
+  if (AUDIO_EXTS.includes(ext)) return 'audio';
+  if (TEXT_EXTS.includes(ext)) return 'text';
+  if ((f.type || '').startsWith('audio/')) return 'audio';
+  if ((f.type || '').startsWith('text/') || (f.type || '').includes('word') || (f.type || '').includes('pdf')) return 'text';
+  return 'audio';
+};
+
 const DropZone = ({ file, onFile }) => {
   const { useState, useRef } = React;
   const [drag, setDrag] = useState(false);
@@ -1870,6 +1810,9 @@ const DropZone = ({ file, onFile }) => {
   };
   if (file) {
     const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+    const kind = detectKind(file);
+    const ext = (file.name.split('.').pop() || '').toUpperCase();
+    const readyLabel = kind === 'audio' ? 'Audio · will transcribe' : 'Transcript · will parse';
     return (
       <div style={{
         padding: 14, borderRadius: 10, border: '1px solid var(--border)',
@@ -1880,12 +1823,12 @@ const DropZone = ({ file, onFile }) => {
           background: 'color-mix(in oklch, var(--accent) 14%, transparent)',
           color: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
         }}>
-          <Icon name="file-audio" size={20}/>
+          <Icon name={kind === 'audio' ? 'file-audio' : 'file-text'} size={20}/>
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 13, fontWeight: 550, letterSpacing: -0.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{file.name}</div>
           <div style={{ fontSize: 11.5, color: 'var(--text-3)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
-            {sizeMb} MB · Ready to upload
+            {ext} · {sizeMb} MB · {readyLabel}
           </div>
         </div>
         <button onClick={() => onFile(null)} style={{
@@ -1921,15 +1864,24 @@ const DropZone = ({ file, onFile }) => {
         <Icon name="download" size={18} style={{ transform: 'rotate(180deg)' }}/>
       </div>
       <div style={{ fontSize: 13.5, fontWeight: 550, letterSpacing: -0.1, marginBottom: 4 }}>
-        {drag ? 'Drop it here' : 'Upload audio file'}
+        {drag ? 'Drop it here' : 'Upload audio or transcript'}
       </div>
       <div style={{ fontSize: 12, color: 'var(--text-2)', marginBottom: 2 }}>
         Drag and drop your file here, or <span style={{ color: 'var(--accent)', fontWeight: 550 }}>click to browse</span>
       </div>
-      <div style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 6, fontFamily: 'ui-monospace, "SF Mono", monospace' }}>
-        MP3 · WAV · M4A · FLAC · AAC · Up to 500 MB
+      <div style={{ display: 'flex', gap: 14, justifyContent: 'center', marginTop: 10, fontSize: 10.5, color: 'var(--text-3)', fontFamily: 'ui-monospace, "SF Mono", monospace', letterSpacing: 0.1 }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+          <Icon name="file-audio" size={11} style={{ opacity: 0.7 }}/> MP3 · WAV · M4A · FLAC
+        </span>
+        <span style={{ width: 1, height: 10, background: 'var(--border)' }}/>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+          <Icon name="file-text" size={11} style={{ opacity: 0.7 }}/> TXT · DOCX · PDF · VTT
+        </span>
       </div>
-      <input ref={inputRef} type="file" accept="audio/*" style={{ display: 'none' }}
+      <div style={{ fontSize: 10.5, color: 'var(--text-3)', marginTop: 6, fontFamily: 'ui-monospace, "SF Mono", monospace', letterSpacing: 0.1 }}>
+        Up to 500 MB
+      </div>
+      <input ref={inputRef} type="file" accept="audio/*,.txt,.docx,.doc,.rtf,.md,.pdf,.vtt,.srt,text/*" style={{ display: 'none' }}
         onChange={e => { const f = e.target.files && e.target.files[0]; if (f) onFile(f); }}/>
     </div>
   );

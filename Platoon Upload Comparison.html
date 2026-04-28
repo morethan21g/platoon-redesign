@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Platoon Upload — A vs B</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #0d0d10; color: #eaeaea;
+    font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  }
+  * { box-sizing: border-box; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="design-canvas.jsx"></script>
+
+<script type="text/babel" data-presets="env,react">
+
+const { DesignCanvas, DCSection, DCArtboard } = window;
+
+const VariationLabel = ({ kind, title, bullets, tone = 'neutral' }) => {
+  const tones = {
+    current: { bg: 'rgba(120,120,130,0.08)', border: 'rgba(120,120,130,0.25)', badge: 'rgba(160,160,170,0.5)', badgeFg: '#d4d4d8' },
+    proposed: { bg: 'rgba(120, 90, 240, 0.12)', border: 'rgba(140, 110, 250, 0.35)', badge: 'oklch(68% 0.18 290)', badgeFg: '#fff' },
+  };
+  const t = tones[tone] || tones.current;
+  return (
+    <div style={{
+      padding: '14px 18px', background: t.bg, border: `1px solid ${t.border}`,
+      borderRadius: 10, marginBottom: 12, width: '100%',
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+        <span style={{
+          padding: '2px 8px', fontSize: 10.5, fontWeight: 700, letterSpacing: 0.6,
+          background: t.badge, color: t.badgeFg, borderRadius: 4, textTransform: 'uppercase',
+        }}>{kind}</span>
+        <span style={{ fontSize: 15, fontWeight: 600, letterSpacing: -0.2, color: '#eaeaea' }}>{title}</span>
+      </div>
+      <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12.5, color: '#b4b4bc', lineHeight: 1.6 }}>
+        {bullets.map((b, i) => <li key={i}>{b}</li>)}
+      </ul>
+    </div>
+  );
+};
+
+const Frame = ({ src }) => (
+  <div style={{
+    width: '100%', height: '100%', borderRadius: 10, overflow: 'hidden',
+    border: '1px solid rgba(255,255,255,0.08)', background: '#fafafa',
+    boxShadow: '0 10px 40px rgba(0,0,0,0.25)',
+  }}>
+    <iframe src={src} style={{ width: '100%', height: '100%', border: 'none', display: 'block' }}/>
+  </div>
+);
+
+const Wrapper = ({ children }) => (
+  <div style={{
+    width: '100%', height: '100%', display: 'flex', flexDirection: 'column',
+    padding: 16, gap: 12,
+  }}>
+    {children}
+  </div>
+);
+
+const App = () => {
+  return (
+    <DesignCanvas title="Platoon Upload — A vs B" subtitle="Current step-wizard vs file-first single-page">
+      <DCSection id="compare" title="Upload flow variations" subtitle="Same shell, two approaches to the new-interview experience">
+        <DCArtboard id="var-a" label="A · Current (stepped form)" width={1360} height={980}>
+          <Wrapper>
+            <VariationLabel
+              kind="Current"
+              title="Step wizard — Basic Info → Interview Details"
+              tone="current"
+              bullets={[
+                'Two-step flow; Step 2 only shows up for Expert Interview (otherwise skipped — stepper becomes misleading)',
+                'User fills every field BEFORE upload starts — dead wait at the end',
+                'Dev Mode block lives inline next to regular fields',
+                'Title field asks for a name upfront; can be auto-generated',
+              ]}
+            />
+            <div style={{ flex: 1, minHeight: 0 }}>
+              <Frame src="Platoon Upload.html"/>
+            </div>
+          </Wrapper>
+        </DCArtboard>
+
+        <DCArtboard id="var-b" label="B · File-first single page" width={1360} height={980}>
+          <Wrapper>
+            <VariationLabel
+              kind="Proposed"
+              title="Drop file → upload starts → fill details during processing"
+              tone="proposed"
+              bullets={[
+                'One page. Expert block reveals inline when Type = Expert — no stepper, no "skipped" state',
+                'Upload + transcribe start the moment a file lands — progress shown as a persistent card at the top',
+                'Perceived wait ≈ 0: user fills metadata while the file processes',
+                'Segment moved up to the basics card (applies to all interview types)',
+                'Expert reveal splits into two cards: Key Questions (drives Q&A) + Expert Info (person + Tracking)',
+                'Advanced options collapsed behind a disclosure; Title field removed (edit post-upload)',
+              ]}
+            />
+            <div style={{ flex: 1, minHeight: 0 }}>
+              <Frame src="Platoon Upload B.html"/>
+            </div>
+          </Wrapper>
+        </DCArtboard>
+
+        <DCArtboard id="var-b-dark" label="B · Dark mode" width={1360} height={980}>
+          <Wrapper>
+            <VariationLabel
+              kind="Proposed"
+              title="Same as B, rendered in dark theme"
+              tone="proposed"
+              bullets={[
+                'Uses the project-standard Platoon blue key color (oklch 65% 0.16 245 — same as Home)',
+                'Toggle anytime via the Tweaks panel (bottom-right) — Light / Dark, and Accent = Blue / Violet / Emerald / Amber',
+                'Key Questions card uses neutral surface (no accent tint) — no unexpected color cast',
+              ]}
+            />
+            <div style={{ flex: 1, minHeight: 0 }}>
+              <Frame src="Platoon Upload B.html?theme=dark"/>
+            </div>
+          </Wrapper>
+        </DCArtboard>
+      </DCSection>
+    </DesignCanvas>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Platoon · Mobile</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #f4f4f6; height: 100%; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="mobile-shared.jsx"></script>
+<script type="text/babel" src="mobile-home.jsx"></script>
+<script type="text/babel" src="mobile-create-project.jsx"></script>
+<script type="text/babel" src="mobile-upload.jsx"></script>
+<script type="text/babel" src="mobile-interview-detail.jsx"></script>
+
+<script type="text/babel" data-presets="env,react">
+const { DesignCanvas, DCSection, DCArtboard, IOSDevice } = window;
+const { MobileHome, MobileCreateProject, MobileUpload, MobileInterviewDetail } = window;
+
+// iPhone 15 Pro ~ 402 × 874 (same as ios-frame default)
+const DEVICE_W = 402;
+const DEVICE_H = 874;
+// Add padding around each device frame
+const PAD = 56;
+const ART_W = DEVICE_W + PAD * 2;
+const ART_H = DEVICE_H + PAD * 2;
+
+const DeviceStage = ({ children }) => (
+  <div data-screen-label={'' /* overridden per artboard */} style={{
+    width: '100%', height: '100%',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    background: 'radial-gradient(ellipse at center, #fafafb 0%, #eef0f3 100%)',
+  }}>
+    <IOSDevice width={DEVICE_W} height={DEVICE_H}>
+      {children}
+    </IOSDevice>
+  </div>
+);
+
+function App() {
+  return (
+    <DesignCanvas
+      title="Platoon · Mobile"
+      subtitle="iPhone versions of the four core pages — Home, Create Project, Upload, Interview Detail"
+    >
+      <DCSection
+        id="mobile-core"
+        title="Core mobile screens"
+        subtitle="Same visual language as the desktop redesign, adapted for one-handed reach"
+      >
+        <DCArtboard id="m-home" label="Home · Dashboard" width={ART_W} height={ART_H}>
+          <div data-screen-label="01 Mobile Home" style={{ width: '100%', height: '100%' }}>
+            <DeviceStage><MobileHome/></DeviceStage>
+          </div>
+        </DCArtboard>
+
+        <DCArtboard id="m-create" label="Create Project" width={ART_W} height={ART_H}>
+          <div data-screen-label="02 Mobile Create Project" style={{ width: '100%', height: '100%' }}>
+            <DeviceStage><MobileCreateProject/></DeviceStage>
+          </div>
+        </DCArtboard>
+
+        <DCArtboard id="m-upload" label="Upload Interview" width={ART_W} height={ART_H}>
+          <div data-screen-label="03 Mobile Upload" style={{ width: '100%', height: '100%' }}>
+            <DeviceStage><MobileUpload/></DeviceStage>
+          </div>
+        </DCArtboard>
+
+        <DCArtboard id="m-detail" label="Interview Detail" width={ART_W} height={ART_H}>
+          <div data-screen-label="04 Mobile Interview Detail" style={{ width: '100%', height: '100%' }}>
+            <DeviceStage><MobileInterviewDetail/></DeviceStage>
+          </div>
+        </DCArtboard>
+      </DCSection>
+    </DesignCanvas>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

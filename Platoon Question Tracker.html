@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Platoon — Question Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #0e0e10; color: #eaeaea;
+    font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  }
+  * { box-sizing: border-box; }
+  button { font-family: inherit; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.25); border-radius: 5px; border: 2px solid transparent; background-clip: content-box; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(128,128,128,0.4); background-clip: content-box; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<!-- Reuse primitives, data, sidebar/topbar, theme from Variation A -->
+<script type="text/babel" src="primitives.jsx"></script>
+<script type="text/babel" src="data.jsx"></script>
+<script type="text/babel" src="variation-a-shell.jsx"></script>
+
+<!-- Question Tracker assets -->
+<script type="text/babel" src="question-tracker-data.jsx"></script>
+<script type="text/babel" src="question-tracker-shared.jsx"></script>
+<script type="text/babel" src="question-tracker-a.jsx"></script>
+<script type="text/babel" src="question-tracker-b.jsx"></script>
+<script type="text/babel" src="question-tracker-c.jsx"></script>
+
+<script type="text/babel" src="design-canvas.jsx"></script>
+
+<script type="text/babel" data-presets="env,react">
+const { useState, useEffect, useMemo } = React;
+
+// One artboard — wraps the QT page in the Platoon shell with a working sidebar+topbar
+const QTFrame = ({ Variation, theme = 'dark', accent = 'blue', density = 'comfortable', initialDrawer = false }) => {
+  const themeVars = useMemo(() => themeA(theme, accent), [theme, accent]);
+  const [activeRefs, setActiveRefs] = useState([]);
+  const [activeInterview, setActiveInterview] = useState(null);
+  const [drawer, setDrawer] = useState(initialDrawer);
+
+  const onPickRefs = (refs, interview) => {
+    setActiveRefs(refs || []);
+    setActiveInterview(interview || null);
+    setDrawer(true);
+  };
+
+  return (
+    <div style={{
+      ...themeVars,
+      width: '100%', height: '100%', display: 'flex',
+      background: 'var(--bg)', color: 'var(--text)',
+      fontFamily: '"SF Pro Text", -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif',
+      letterSpacing: -0.1,
+    }}>
+      <SidebarA collapsed={false} onToggle={() => {}} onNav={() => {}}/>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        <TopbarA/>
+        <div style={{ flex: 1, display: 'flex', minHeight: 0, minWidth: 0, position: 'relative' }}>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+            <Variation onPickRefs={onPickRefs} activeRefs={activeRefs}/>
+          </div>
+          <QTTranscriptDrawer
+            open={drawer}
+            interview={activeInterview}
+            refs={activeRefs}
+            onClose={() => { setDrawer(false); setActiveRefs([]); }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Override Question Tracker nav item to show as active
+const _origNav = window.NAV_ITEMS;
+window.NAV_ITEMS = _origNav.map(n => ({ ...n, active: n.id === 'question-tracker' }));
+
+const App = () => {
+  return (
+    <DesignCanvas>
+      <DCSection id="sec-options" title="Question Tracker — three directions" subtitle="Drag to reorder · Double-click a label to rename · Click ⤢ to focus.">
+        <DCArtboard id="va" label="A · Refined Matrix" width={1680} height={980}>
+          <QTFrame Variation={QTVariationA} theme="dark" accent="blue" initialDrawer={true}/>
+        </DCArtboard>
+        <DCArtboard id="vb" label="B · Stacked Question Cards" width={1680} height={980}>
+          <QTFrame Variation={QTVariationB} theme="dark" accent="blue"/>
+        </DCArtboard>
+        <DCArtboard id="vc" label="C · Compare Mode" width={1680} height={980}>
+          <QTFrame Variation={QTVariationC} theme="dark" accent="blue"/>
+        </DCArtboard>
+      </DCSection>
+    </DesignCanvas>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

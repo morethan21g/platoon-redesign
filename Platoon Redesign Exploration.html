@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Platoon Redesign — Landing & Home Exploration</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #f0eee9; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Pretendard Variable", Pretendard, sans-serif; }
+    #root { height: 100vh; width: 100vw; }
+  </style>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="primitives.jsx"></script>
+  <script type="text/babel" src="design-canvas.jsx"></script>
+  <script type="text/babel" src="redesign-data.jsx"></script>
+  <script type="text/babel" src="redesign-level1.jsx"></script>
+  <script type="text/babel" src="redesign-level2.jsx"></script>
+  <script type="text/babel" src="redesign-level3.jsx"></script>
+
+  <script type="text/babel">
+    const App = () => {
+      return (
+        <DesignCanvas
+          title="Platoon — Landing & Home Redesign"
+          subtitle="Positioning B (결과 중심) · 3 levels × 2 screens — 비교 후 방향 선택"
+        >
+          <DCSection
+            id="level-1"
+            title="Level 1 — 구성만 뒤집기"
+            subtitle="현재 다크/블루 톤 유지. 메시지·위계·컨텐츠만 재배치. 가장 안전한 진화."
+          >
+            <DCArtboard id="l1-landing" label="Landing · Pre-login" width={1200} height={1600} data-screen-label="L1 Landing">
+              <L1Landing/>
+            </DCArtboard>
+            <DCArtboard id="l1-home" label="Home · Logged in" width={1200} height={1100} data-screen-label="L1 Home">
+              <L1Home/>
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection
+            id="level-2"
+            title="Level 2 — 컨셉 재정의"
+            subtitle="'AI 노트툴' → '인터뷰 아카이브 + 인사이트 레이어'. 케이스(Case) 중심, 타임라인 홈, 인용구가 주인공."
+          >
+            <DCArtboard id="l2-landing" label="Landing · Pre-login" width={1320} height={1700} data-screen-label="L2 Landing">
+              <L2Landing/>
+            </DCArtboard>
+            <DCArtboard id="l2-home" label="Home · Logged in" width={1200} height={1200} data-screen-label="L2 Home">
+              <L2Home/>
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection
+            id="level-3"
+            title="Level 3 — 비주얼까지 완전히 새로"
+            subtitle="다크/블루 SaaS 룩 버리고 Editorial/Document 톤. 매킨지·베인 리포트 느낌. 컨설턴트 타겟에 '우리 편이구나'를 비주얼로 즉각 전달."
+          >
+            <DCArtboard id="l3-landing" label="Landing · Pre-login" width={1280} height={1700} data-screen-label="L3 Landing">
+              <L3Landing/>
+            </DCArtboard>
+            <DCArtboard id="l3-home" label="Home · Logged in" width={1280} height={1400} data-screen-label="L3 Home">
+              <L3Home/>
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection
+            id="notes"
+            title="Decision notes"
+            subtitle="각 Level에서 공통으로 바꾼 것들, 그리고 서로 다른 점."
+          >
+            <DCArtboard id="notes-1" label="What changed vs. current" width={640} height={560}>
+              <div style={{ padding: 32, background: '#fffaf0', height: '100%', boxSizing: 'border-box', fontSize: 13, lineHeight: 1.6, color: '#2a251f' }}>
+                <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: 10.5, letterSpacing: 0.5, textTransform: 'uppercase', color: '#8a7a5a', marginBottom: 14 }}>Common changes across all 3 levels</div>
+                <h3 style={{ fontSize: 20, margin: '0 0 14px', letterSpacing: -0.4 }}>Landing</h3>
+                <ul style={{ paddingLeft: 18, margin: '0 0 18px' }}>
+                  <li>메시지: 기능 설명 → "Partner에게 그대로 공유할 수 있는 노트" (결과 중심)</li>
+                  <li>타겟 명시: "전략 컨설턴트를 위한" 배지/서브타이틀 전면 노출</li>
+                  <li>Hero에 실제 산출물(노트 샘플) 노출 — 빈 공간 없애기</li>
+                  <li>Trust: 숫자만 → 펌 로고 + 숫자 + 인용</li>
+                </ul>
+                <h3 style={{ fontSize: 20, margin: '0 0 14px', letterSpacing: -0.4 }}>Home</h3>
+                <ul style={{ paddingLeft: 18, margin: 0 }}>
+                  <li>로그인 후에 마케팅 카피 재탕 <b>제거</b></li>
+                  <li>업로드가 최상단 주인공 (드롭존)</li>
+                  <li>Recent Interviews가 제목만이 아닌 <b>인용구 · 참석자 · 케이스</b> 보여줌</li>
+                  <li>Project → Case 용어 교체</li>
+                </ul>
+              </div>
+            </DCArtboard>
+
+            <DCArtboard id="notes-2" label="Level differences" width={720} height={560}>
+              <div style={{ padding: 32, background: '#fffaf0', height: '100%', boxSizing: 'border-box', fontSize: 13, lineHeight: 1.55, color: '#2a251f' }}>
+                <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: 10.5, letterSpacing: 0.5, textTransform: 'uppercase', color: '#8a7a5a', marginBottom: 14 }}>How the 3 levels differ</div>
+                <div style={{ display: 'grid', gridTemplateColumns: '80px 1fr', rowGap: 16, columnGap: 18 }}>
+                  <div style={{ fontWeight: 600, color: '#3a5ba8' }}>Level 1</div>
+                  <div>
+                    <b>현재 톤 유지.</b> 비주얼 리스크 최소. 메시지·정보 밀도·우선순위만 정리.<br/>
+                    장점: 빠르게 출시 가능, 기존 유저 저항 없음<br/>
+                    단점: Granola/Junior AI와 <b>시각적으로 구분 안 됨</b>
+                  </div>
+
+                  <div style={{ fontWeight: 600, color: '#b08030' }}>Level 2</div>
+                  <div>
+                    <b>컨셉을 재정의.</b> 제품의 단위가 '노트'가 아닌 '케이스'. 타임라인+인용구 중심.<br/>
+                    장점: <b>전략컨설팅</b>에서만 말이 되는 구조. 차별화 명확<br/>
+                    단점: 기존 유저의 멘탈 모델 전환 필요
+                  </div>
+
+                  <div style={{ fontWeight: 600, color: '#8a2a2a' }}>Level 3</div>
+                  <div>
+                    <b>아이덴티티 교체.</b> Off-white + serif + mono. 컨설팅 리포트 미감.<br/>
+                    장점: 즉각적 '프리미엄' 시그널. 가격대 올리기 용이<br/>
+                    단점: 개발 비용 큼, 브랜드 리런칭 필요, 다크 테마 선호 유저 이탈 리스크
+                  </div>
+                </div>
+                <div style={{ marginTop: 20, padding: 14, background: '#f3ece0', borderRadius: 6, fontSize: 12.5 }}>
+                  <b>제 추천:</b> Landing은 Level 3, Home은 Level 2로 하이브리드.
+                  랜딩은 첫인상이 중요하니 비주얼 차별화, 홈은 일하는 공간이니 익숙함 + 구조 개선.
+                </div>
+              </div>
+            </DCArtboard>
+          </DCSection>
+        </DesignCanvas>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App/>);
+  </script>
+</body>
+</html>

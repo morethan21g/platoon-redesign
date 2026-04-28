@@ -6,12 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" rel="stylesheet">
 <style>
-  html, body { margin: 0; padding: 0; height: 100%; background: #fafafa; color: #111;
+  html, body { margin: 0; padding: 0; height: 100%; background: #0f1115; color: #fff;
     font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif;
     -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
   }
   * { box-sizing: border-box; }
   button { font-family: inherit; }
+  #root { width: 100vw; height: 100vh; overflow: hidden; }
   ::-webkit-scrollbar { width: 10px; height: 10px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.25); border-radius: 5px; border: 2px solid transparent; background-clip: content-box; }
@@ -25,9 +26,6 @@
 <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
 
 <script type="text/babel" data-presets="env,react">
-
-// ===== primitives.jsx =====
-
 // Shared tokens, icons, and small components
 const { useState, useEffect, useRef, useMemo, useCallback } = React;
 
@@ -191,17 +189,14 @@ const useAudioPlayer = (totalSec = 3930) => {
 
 Object.assign(window, { Icon, PlatoonMark, Btn, Chip, fmtTime, parseTs, useAudioPlayer });
 
-
-// ===== data.jsx =====
-
 // Shared data for all variations
 const INTERVIEW_LIST = [
   { id: 'i1', name: '0416 자산운영본부장', subtitle: '자산 경량화 및 운영 효율화에 대한...', type: 'Expert', segment: '자산운용', jobTitle: '본부장', company: '삼성SRA', network: 'Internal', cost: '—', createdBy: 'junhee woo', date: 'Apr 22, 11:28 AM', duration: '1:05:30', status: 'processed' },
   { id: 'i2', name: '0416 자산운영본부장', subtitle: '자산 경량화 및 운영 효율화에 대한...', type: 'Expert', segment: '자산운용', jobTitle: '본부장', company: '삼성SRA', network: 'Internal', cost: '—', createdBy: 'junhee woo', date: 'Apr 22, 11:03 AM', duration: '0:58:12', status: 'reprocessing' },
-  { id: 'i3', name: '정민경1', subtitle: '2단계 가설 검증 프레임워크 논의', type: 'Expert', segment: '컨설팅', jobTitle: '시니어', company: 'BCG', network: 'External', cost: '$450', createdBy: 'junhee woo', date: 'Apr 22, 10:54 AM', duration: '0:42:08', status: 'processed' },
+  { id: 'i3', name: '정민경1', subtitle: '2단계 가설 검증 프레임워크 논의', type: 'Expert', segment: '컨설팅', jobTitle: '시니어', company: 'BCG', network: 'External', cost: '$450', createdBy: 'junhee woo', date: 'Apr 22, 10:54 AM', duration: '0:42:08', status: 'processed', source: 'text' },
   { id: 'i4', name: '몽골_trimmed_2m6s', subtitle: '몽골 POS 인프라 현황 및 경쟁 구도', type: 'Expert', segment: '리테일', jobTitle: 'VP', company: 'MobiCom', network: 'External', cost: '$300', createdBy: 'junhee woo', date: 'Apr 20, 05:59 PM', duration: '0:02:06', status: 'processed' },
   { id: 'i5', name: 'trimmed_최승리님_5...', subtitle: 'BCG 컨설턴트의 전략 수립 경험과 인사이트', type: 'Expert', segment: '컨설팅', jobTitle: 'Principal', company: 'BCG', network: 'External', cost: '$520', createdBy: 'junhee woo', date: 'Apr 20, 05:47 PM', duration: '1:12:44', status: 'processed' },
-  { id: 'i6', name: '0414 물류운영팀장', subtitle: '콜드체인 운영 효율화 방안 및 파트너사 관리', type: 'Expert', segment: '물류', jobTitle: '팀장', company: 'CJ대한통운', network: 'Internal', cost: '—', createdBy: 'junhee woo', date: 'Apr 14, 03:22 PM', duration: '0:48:30', status: 'processed' },
+  { id: 'i6', name: '0414 물류운영팀장', subtitle: '콜드체인 운영 효율화 방안 및 파트너사 관리', type: 'Expert', segment: '물류', jobTitle: '팀장', company: 'CJ대한통운', network: 'Internal', cost: '—', createdBy: 'junhee woo', date: 'Apr 14, 03:22 PM', duration: '0:48:30', status: 'processed', source: 'text' },
   { id: 'i7', name: '0412 리테일 CEO 인터뷰', subtitle: '오프라인 매장 디지털 전환 전략 논의', type: 'Expert', segment: '리테일', jobTitle: 'CEO', company: 'GS리테일', network: 'External', cost: '$680', createdBy: 'junhee woo', date: 'Apr 12, 09:15 AM', duration: '1:28:05', status: 'processed' },
 ];
 
@@ -303,8 +298,198 @@ const NAV_ITEMS = [
 
 Object.assign(window, { INTERVIEW_LIST, INTERVIEW_DETAIL, NAV_ITEMS });
 
+// Client Meeting Note — sample data (6 speakers, realistic)
+// Speakers are slots (Client 1..N, Consultant 1..N) that users can rename inline.
+// Each bullet and transcript line is attributed to a speaker slot id.
 
-// ===== variation-a-shell.jsx =====
+const MEETING_DETAIL = {
+  id: 'm1',
+  title: '260423_CSO 논의',
+  subtitle: '5월 말 해외 보고를 위한 인도 뷰티 시장 진출 GTM 전략 수립 및 현지 파트너사 모델과 프로젝트 로드맵 확정',
+  duration: '0:36:34',
+  date: 'Apr 23, 2026',
+  kind: 'Client meeting',
+
+  // Default speaker slots. `id` is stable, `label` is display name (user-editable).
+  // `role` drives color family (client = warm, consultant = cool).
+  // `initials` auto-derived from label but stored for perf.
+  speakers: [
+    { id: 'co1', label: 'Consultant 1', role: 'consultant' },
+    { id: 'c1',  label: 'Client 1',     role: 'client' },
+    { id: 'c2',  label: 'Client 2',     role: 'client' },
+    { id: 'co2', label: 'Consultant 2', role: 'consultant' },
+    { id: 'co3', label: 'Consultant 3', role: 'consultant' },
+    { id: 'c3',  label: 'Client 3',     role: 'client' },
+  ],
+
+  // Request Summary — actionable requests by client
+  requestSummary: [
+    {
+      id: 'r-sec-1',
+      title: '미팅 아젠다 및 핵심 일정 정의',
+      items: [
+        {
+          id: 'rq1',
+          by: ['c1'],
+          headline: '[미팅 아젠다 확정] 금일 미팅에서 타임라인, 아웃풋 시점, 공동 근무 방식, 공유 자료 범위 등을 확정할 것을 요청함',
+          ts: '03:09',
+          subs: [
+            { text: '주요 논의 안건으로 ① 타임라인, ② 아웃풋 시점 및 포맷, ③ 공동 근무 방식 및 장소, ④ 공유 자료 범위를 제시함', ts: '03:09', by: ['c1'] },
+          ],
+        },
+        {
+          id: 'rq2',
+          by: ['c1'],
+          headline: '[최종 보고 일정 확정] 주요 임원들의 미국 출장 일정(5월 26일 시작)을 고려하여, 5월 23–24일까지 최종 보고를 완료하고 26일 이전에 보고 날짜를 확정할 것을 요청함',
+          ts: '04:08',
+          subs: [
+            { text: '5월 29일 미국 매장 오픈에 맞춰 회장님 현지 보고가 예정되어 있음', ts: '04:06', by: ['c1'] },
+            { text: '주요 인원들이 5월 26일부터 출장을 가기 때문에, 보고 날짜를 사전에 확보하지 않으면 일정이 지연될 수 있다는 우려를 전달함', ts: '04:28', by: ['c1'] },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'r-sec-2',
+      title: '중동 시장 특성 및 진출 전략',
+      items: [
+        {
+          id: 'rq3',
+          by: ['c1'],
+          headline: '[그레이 마켓 정의] 전문가 인터뷰 등을 통해 중동 시장의 그레이 마켓 규모와 유통 구조(예: 홍콩을 통한 실리콘루트 물량 유입)를 정의하고 분석할 것을 요청함',
+          ts: '00:38',
+          subs: [
+            { text: '중동 시장은 공신력 있는 데이터가 부재하며, 기존 지식의 95%가 전문가 의견에 기반하고 있어 서로 충돌하는 경우가 많음', ts: '05:45', by: ['c1'] },
+            { text: '전체 K-뷰티 시장에서 그레이 마켓이 차지하는 규모와 실리콘루트(Silicon2) 등의 풋프린트를 통해 유입되는 구조를 파악하고자 함', ts: '09:32', by: ['c1', 'c2'] },
+            { text: '그레이 마켓은 전체의 30-40%를 차지하는 것으로 추정되며, 주로 홍콩이나 자유무역지대(Free Trade Zone) 등을 통해 물량이 유입됨', ts: '13:46', by: ['c2'] },
+          ],
+        },
+        {
+          id: 'rq4',
+          by: ['c2'],
+          headline: '[국가별 진입 우선순위] UAE와 사우디 중 어느 시장을 먼저 진입할지에 대한 전략적 판단 근거를 확보할 것을 요청함',
+          ts: '16:20',
+          subs: [
+            { text: 'UAE는 소비 시장 규모는 작지만 재수출 허브 기능이 크고, 사우디는 인구 기반이 커서 내수 중심 접근이 가능함', ts: '17:02', by: ['co1'] },
+            { text: '각 시장의 규제 난이도와 현지 파트너 가용성을 교차 검토해야 한다는 의견이 제시됨', ts: '18:14', by: ['co2', 'c3'] },
+          ],
+        },
+      ],
+    },
+  ],
+
+  // Full Note — discussion-oriented prose
+  fullNote: [
+    {
+      id: 'n-sec-1',
+      title: '프로젝트 킥오프 및 핵심 일정 정의 과제',
+      items: [
+        {
+          id: 'fn1',
+          by: ['c1'],
+          headline: '본 프로젝트는 회장 지시로 발족된 TF이며, 전략기획 CSO 주관 하에 전사적 자원을 활용하여 과업을 수행함',
+          ts: '02:21',
+          subs: [
+            { text: '전략기획팀이 업무를 주도하며, 필요 시 전사 조직의 밸류체인 자원을 끌어올 수 있는 구조로 운영됨', ts: '02:21', by: ['c1'] },
+            { text: '투입 인력은 6명 남짓으로 본 프로젝트에만 집중하는 풀타임 형태로 운영함', ts: '02:43', by: ['c1'] },
+          ],
+        },
+        {
+          id: 'fn2',
+          by: ['c1', 'co1'],
+          headline: '핵심 마일스톤은 5월 29일 미국에서 진행될 회장 보고이며, 주요 임원들 출장 일정으로 인해 5월 24일까지 보고서가 완료되어야 함',
+          ts: '03:59',
+          subs: [
+            { text: '취임 보고는 5월 29일 미국 대형 오픈 행사에 맞춰 현지에 방문하는 회장에게 직접 브리핑하는 일정으로 확정됨', ts: '04:06', by: ['co1'] },
+            { text: '주요 임원들이 5월 26일 출장을 떠나므로, 보고서 초안은 5월 23일 또는 24일까지 마무리되어야 함', ts: '04:08', by: ['c1'] },
+          ],
+        },
+        {
+          id: 'fn3',
+          by: ['c1', 'co1'],
+          headline: '프로젝트 수행을 위한 양측 핵심 담당자를 정의하고, 킥오프 미팅으로 구체적인 협업 방식을 논의함',
+          ts: '01:45',
+          subs: [
+            { text: '프로젝트의 주요 담당자는 넘유팀 이사, 오차팅 님(커뮤니케이터), 김재민 님, 김민정 님 등으로 구성됨', ts: '00:32', by: ['co1'] },
+            { text: '금일 미팅에서는 ① 전체 타임라인, ② 아웃풋 시점 정의, ③ 공동 업무 방식 및 장소 결정, ④ 공유 자료 범위 확정을 목표로 함', ts: '03:08', by: ['c1'] },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'n-sec-2',
+      title: '중동 시장의 특수성과 실리콘루트의 전략 방향성',
+      items: [
+        {
+          id: 'fn4',
+          by: ['co2', 'c2'],
+          headline: '중동 시장은 데이터 부재로 그레이 마켓 비중을 추정해야 하며, 전문가 인터뷰 기반의 정성적 분석이 핵심 접근법이 됨',
+          ts: '05:45',
+          subs: [
+            { text: '전체 K-뷰티 유통의 30–40%가 그레이 채널을 통해 발생하는 것으로 추정됨', ts: '13:46', by: ['c2'] },
+            { text: '홍콩 경유, 두바이 FTZ 경유 등 복수의 경로가 혼재되어 있어 채널별로 별도 추정이 필요함', ts: '14:12', by: ['co2'] },
+          ],
+        },
+        {
+          id: 'fn5',
+          by: ['co1', 'co2', 'c3'],
+          headline: 'UAE와 사우디 진입 순서에 대해서는 소비 규모보다 재수출 허브로서의 기능과 규제 용이성을 기준으로 우선순위를 정하기로 합의함',
+          ts: '17:02',
+          subs: [
+            { text: 'UAE는 법인 설립과 유통 라이선스 취득이 상대적으로 빠른 편이며, GCC 전체로의 재수출 허브 기능이 있음', ts: '17:02', by: ['co1'] },
+            { text: '사우디는 내수 규모가 크지만 Vision 2030 관련 규제 요건이 많아 초기 진입 난이도가 높음', ts: '19:40', by: ['co2'] },
+            { text: '파트너사 측면에서도 UAE 쪽에 섭외 가능한 후보가 더 많다는 의견이 제시됨', ts: '20:15', by: ['c3'] },
+          ],
+        },
+      ],
+    },
+  ],
+
+  // Transcript — one line per utterance, attributed to a speaker slot id.
+  transcript: [
+    { speakerId: 'co1', ts: '00:05', text: '드레 좋죠 선릉이신 지체 쪽에 TM 받는 임우님 심사님이시죠. 이사님이시죠?' },
+    { speakerId: 'c2',  ts: '00:13', text: '거기 맞게 가이요.' },
+    { speakerId: 'c1',  ts: '00:13', text: '아니 아니 아니 아니 여쭈워요 이사님.' },
+    { speakerId: 'c2',  ts: '00:18', text: '지금.' },
+    { speakerId: 'co1', ts: '00:20', text: '여기는 김재민, 님 그리고 여기 김은진.' },
+    { speakerId: 'c1',  ts: '00:24', text: '아 이 안녕하세요. 어디 오셔 나 저 오늘 그냥 프리에 대항.' },
+    { speakerId: 'co1', ts: '00:38', text: '네네네 네네.' },
+    { speakerId: 'c2',  ts: '00:40', text: '그거 야 인제부터 떠.' },
+    { speakerId: 'c1',  ts: '00:42', text: '일때 어 이 가져가내요 어디 받아 가게 적은 저희 계신 이는 온라인이 내 비로 온라인이고.' },
+    { speakerId: 'co1', ts: '00:50', text: '저희가 이제 저 가서 뭐 이래 아티스트 못 바로 답변 이제 계약 한번 최대가 되더라. 되면 어떤데.' },
+    { speakerId: 'c1',  ts: '01:45', text: '인력 구성은 저희 쪽에서는 넘유팀 이사님, 오차팅 님 그리고 김재민, 김민정 님이 실무로 뛰고 있습니다.' },
+    { speakerId: 'co1', ts: '02:21', text: '네 지금 저희가 회장님 지시로 TF가 발족됐고, 전략기획에서 드라이브를 걸고 있고 전사 자원을 다 끌어다 쓰는 그런 구조로 이해하고 있습니다.' },
+    { speakerId: 'c1',  ts: '02:43', text: '맞습니다. 투입 인력은 6명 정도 되고 다들 풀타임으로 붙어 있는 상태입니다.' },
+    { speakerId: 'c1',  ts: '03:09', text: '오늘 미팅에서는 일단 전체 타임라인, 아웃풋 시점하고 포맷, 공동 근무 방식, 그리고 공유 자료 범위 이 네 가지를 확정하고 가면 좋을 것 같아요.' },
+    { speakerId: 'co1', ts: '03:59', text: '네 말씀하신 대로 5월 29일에 미국에서 회장님 보고가 있으니까, 주요 임원분들 출장 떠나시기 전에 최종 보고서가 나와야 합니다.' },
+    { speakerId: 'c1',  ts: '04:06', text: '26일부터 출장이니까 사실상 23일이나 24일까지는 초안이 완성되어야 해요.' },
+    { speakerId: 'c1',  ts: '04:28', text: '그 사이에 CSO 보고가 한 번 껴야 하니까 일정이 굉장히 타이트합니다.' },
+    { speakerId: 'co1', ts: '05:45', text: '네 그럼 중동 쪽 얘기로 좀 넘어가면, 여기는 사실 공신력 있는 데이터가 거의 없어서 전문가 인터뷰 기반으로 가야 할 것 같아요.' },
+    { speakerId: 'c1',  ts: '06:12', text: '저희도 그렇게 생각합니다. 지식의 95% 이상이 전문가 의견 기반이고, 인터뷰어마다 얘기가 또 다 달라서.' },
+    { speakerId: 'co2', ts: '07:20', text: '그래서 이번에는 전문가 5–7명 정도 교차 인터뷰해서 일관된 내러티브를 추출하는 방식을 쓸 생각입니다.' },
+    { speakerId: 'c2',  ts: '09:32', text: '그레이 마켓 얘기를 좀 해주세요. 실리콘투 같은 풋프린트를 통해서 얼마나 들어가고 있는지가 궁금하거든요.' },
+    { speakerId: 'co2', ts: '10:48', text: '실리콘투, 투엘 등 홍콩·싱가포르 경유 물량이 상당한 규모고, FTZ 경유 건까지 합치면 전체 유통의 30% 이상으로 추정됩니다.' },
+    { speakerId: 'c2',  ts: '13:46', text: '제가 듣기로는 30–40% 사이로 보는 분이 많더라고요. 홍콩 경유가 제일 크고, 그다음이 두바이 FTZ.' },
+    { speakerId: 'co2', ts: '14:12', text: '네 그래서 채널별로 따로 추정하고 합산하는 방식으로 가야 합니다.' },
+    { speakerId: 'c3',  ts: '15:40', text: '저희 쪽 파트너사 네트워크에서 봤을 때도 UAE 쪽이 컨택 가능한 곳이 훨씬 많습니다.' },
+    { speakerId: 'c2',  ts: '16:20', text: '그럼 UAE부터 먼저 치고, 사우디는 그 다음에 붙이는 걸로 가닥을 잡을 수 있을까요?' },
+    { speakerId: 'co1', ts: '17:02', text: 'UAE는 소비 시장 규모는 작지만 재수출 허브라는 측면이 크고, 사우디는 인구 기반이 커서 내수 중심이라 접근이 달라야 합니다.' },
+    { speakerId: 'co2', ts: '19:40', text: '사우디는 Vision 2030 관련해서 규제 요건이 많아서 초기 진입 난이도가 꽤 높습니다.' },
+    { speakerId: 'c3',  ts: '20:15', text: '맞아요 그리고 파트너사 측면에서도 UAE 쪽에 후보가 훨씬 많아서 실무적으로도 UAE가 먼저인 것 같습니다.' },
+    { speakerId: 'co3', ts: '22:10', text: '제가 규제 쪽 리서치를 맡고 있는데요, 사우디는 SFDA 등록 절차만 평균 9–12개월 걸립니다.' },
+    { speakerId: 'c1',  ts: '23:05', text: '그러면 사우디는 2단계 전략으로 빼고, 초기 6개월은 UAE에 집중하는 걸로 정리하면 되겠네요.' },
+    { speakerId: 'co1', ts: '24:30', text: '네 그럼 보고서 1장에 이 순서 논리를 명확히 넣고, 사우디 진출은 별도 로드맵 섹션으로 빼겠습니다.' },
+    { speakerId: 'c2',  ts: '25:18', text: '좋습니다. 그리고 파트너사 후보 리스트는 이번 주 내로 공유받을 수 있을까요?' },
+    { speakerId: 'co3', ts: '26:42', text: '네 금요일까지 롱리스트 드리고, 다음주 월요일에 숏리스트 3–4곳으로 좁혀서 같이 보시면 될 것 같습니다.' },
+    { speakerId: 'c1',  ts: '28:15', text: '좋아요. 그러면 다음 안건은 공동 근무 방식 쪽으로 넘어가겠습니다.' },
+    { speakerId: 'co1', ts: '30:04', text: '저희는 화목은 여기 본사에서 같이 상주하고, 월수금은 저희 사무실에서 작업하는 방식을 제안드립니다.' },
+    { speakerId: 'c1',  ts: '31:20', text: '좋습니다 대신 주 1회는 CSO 직접 보고하는 세션을 고정으로 잡아주시면 좋겠어요.' },
+    { speakerId: 'co2', ts: '33:10', text: '네 수요일 오후 2시로 고정하겠습니다.' },
+    { speakerId: 'c1',  ts: '35:12', text: '좋습니다. 그럼 오늘 논의된 내용 정리해서 회의록 공유 부탁드리고 다음 미팅 때 뵙겠습니다.' },
+  ],
+};
+
+Object.assign(window, { MEETING_DETAIL });
 
 // Variation A — "Refined": Closest to current structure, elevated with Apple polish.
 // Familiar split view, but with proper hierarchy, spacing, and a proper audio player.
@@ -320,6 +505,8 @@ const AppA = ({ theme = 'dark', accent = 'blue', density = 'comfortable' }) => {
   const back = () => setView('list');
 
   const themeVars = useMemo(() => themeA(theme, accent), [theme, accent]);
+  const openRowObj = INTERVIEW_LIST.find(r => r.id === openRow);
+  const detailSource = (openRowObj && openRowObj.source) || 'audio';
 
   return (
     <div className="appA" style={{
@@ -334,7 +521,7 @@ const AppA = ({ theme = 'dark', accent = 'blue', density = 'comfortable' }) => {
         <TopbarA/>
         {view === 'list'
           ? <InterviewListA onOpen={openDetail} selectedIds={selectedIds} setSelectedIds={setSelectedIds} density={density}/>
-          : <InterviewDetailA onBack={back} itemId={openRow}/>}
+          : <InterviewDetailA onBack={back} itemId={openRow} source={detailSource}/>}
       </div>
     </div>
   );
@@ -676,7 +863,9 @@ const InterviewListA = ({ onOpen, selectedIds, setSelectedIds, density }) => {
                 }}>
                   {it.status === 'reprocessing'
                     ? <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 12a9 9 0 0 1 15.5-6.3l2.5-2.7M21 12a9 9 0 0 1-15.5 6.3L3 21M21 3v6h-6M3 21v-6h6"/></svg>
-                    : <Icon name="mic" size={12} stroke={1.8}/>}
+                    : it.source === 'text'
+                      ? <Icon name="file-text" size={12} stroke={1.8}/>
+                      : <Icon name="mic" size={12} stroke={1.8}/>}
                 </div>
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <EditableCell
@@ -769,14 +958,12 @@ const InterviewListA = ({ onOpen, selectedIds, setSelectedIds, density }) => {
 
 Object.assign(window, { AppA, SidebarA, TopbarA, InterviewListA, themeA });
 
-
-// ===== variation-a-detail.jsx =====
-
 // Variation A — interview detail page (split view, refined)
 
-const InterviewDetailA = ({ onBack, itemId }) => {
+const InterviewDetailA = ({ onBack, itemId, source = 'audio' }) => {
   const { useState, useRef, useEffect, useMemo } = React;
   const data = INTERVIEW_DETAIL;
+  const isText = source === 'text';
   const [tab, setTab] = useState('qa'); // qa | summary | fullnote
   const [showUnref, setShowUnref] = useState(true);
   const [noteDownloadOpen, setNoteDownloadOpen] = useState(false);
@@ -876,7 +1063,9 @@ const InterviewDetailA = ({ onBack, itemId }) => {
             <h1 style={{ fontSize: 22, fontWeight: 600, letterSpacing: -0.4, margin: 0, marginBottom: 6 }}>{data.title}</h1>
             <p style={{ fontSize: 13, color: 'var(--text-2)', margin: 0, lineHeight: 1.5, maxWidth: 900 }}>{data.subtitle}</p>
             <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginTop: 12, fontSize: 12, color: 'var(--text-3)', flexWrap: 'wrap' }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Icon name="clock" size={12}/>{data.duration}</span>
+              {isText
+                ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Icon name="file-text" size={12}/>Text transcript</span>
+                : <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Icon name="clock" size={12}/>{data.duration}</span>}
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Icon name="calendar" size={12}/>{data.date}</span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Icon name="speaker" size={12}/>{data.expert.name} · {data.expert.role} · {data.expert.company}</span>
             </div>
@@ -947,7 +1136,7 @@ const InterviewDetailA = ({ onBack, itemId }) => {
               <Btn size="sm" variant="ghost" icon="search" title="Search"/>
               <div ref={transDlRef} style={{ position: 'relative' }}>
                 <Btn size="sm" variant="ghost" icon="download" title="Download" active={transDownloadOpen} onClick={() => setTransDownloadOpen(v => !v)}/>
-                {transDownloadOpen && <TranscriptDownloadMenu onClose={() => setTransDownloadOpen(false)}/>}
+                {transDownloadOpen && <TranscriptDownloadMenu isText={isText} onClose={() => setTransDownloadOpen(false)}/>}
               </div>
               <Btn size="sm" variant="ghost" icon="more"/>
             </div>
@@ -972,7 +1161,7 @@ const InterviewDetailA = ({ onBack, itemId }) => {
               </div>
             )}
             {data.transcript.map((line, i) => {
-              const isActive = i === activeIdx;
+              const isActive = !isText && i === activeIdx;
               const isRef = refIndexSet.has(i);
               const refOrder = refIndices.indexOf(i); // -1 if not ref; else 0..n
               const isExpert = line.speaker === 'Expert';
@@ -1013,7 +1202,8 @@ const InterviewDetailA = ({ onBack, itemId }) => {
                       <span style={{ width: 5, height: 5, borderRadius: 2, background: speakerColor }}/>
                       {line.speaker}
                     </span>
-                    <span style={{ fontSize: 10.5, color: 'var(--text-3)', fontVariantNumeric: 'tabular-nums' }}>{line.ts}</span>
+                    {!isText && <span style={{ fontSize: 10.5, color: 'var(--text-3)', fontVariantNumeric: 'tabular-nums' }}>{line.ts}</span>}
+                    {isText && <span style={{ fontSize: 10.5, color: 'var(--text-3)', fontVariantNumeric: 'tabular-nums' }}>Line {i + 1}</span>}
                     {isActive && <Icon name="play" size={10} style={{ color: 'var(--accent)' }}/>}
                   </div>
                   <div style={{ fontSize: 13, lineHeight: 1.65, color: (isActive || isRef) ? 'var(--text)' : 'var(--text-2)' }}>
@@ -1026,8 +1216,8 @@ const InterviewDetailA = ({ onBack, itemId }) => {
         </div>
       </div>
 
-      {/* Audio player */}
-      <AudioPlayerA audio={audio}/>
+      {/* Audio player / text-source footer */}
+      {isText ? <TextSourceBarA data={data}/> : <AudioPlayerA audio={audio}/>}
     </div>
   );
 };
@@ -1064,7 +1254,7 @@ const QAScriptA = ({ sections, onJump, onShowRefs, selectedRefs }) => (
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 10 }}>
               <div style={{ width: 4, alignSelf: 'stretch', background: 'var(--accent)', borderRadius: 2, marginTop: 3, marginBottom: 3 }}/>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 550, lineHeight: 1.55, letterSpacing: -0.1 }}>
+                <div style={{ fontSize: 14.5, fontWeight: 550, lineHeight: 1.55, letterSpacing: -0.1 }}>
                   {q.q}
                   <TimestampPill ts={q.ts} refs={q.refs} onShowRefs={onShowRefs} selected={qSel}/>
                 </div>
@@ -1077,7 +1267,7 @@ const QAScriptA = ({ sections, onJump, onShowRefs, selectedRefs }) => (
                 return (
                 <li key={bi} style={{
                   position: 'relative', paddingLeft: 16, marginBottom: 4,
-                  fontSize: 13, lineHeight: 1.65,
+                  fontSize: 14, lineHeight: 1.65,
                   color: 'var(--text)',
                   background: bSel ? 'color-mix(in oklch, var(--accent) 7%, transparent)' : 'transparent',
                   borderRadius: bSel ? 6 : 0,
@@ -1172,7 +1362,7 @@ const SummaryA = ({ items }) => (
 );
 
 const FullNoteA = ({ sections }) => (
-  <div style={{ fontSize: 13.5, lineHeight: 1.75, color: 'var(--text-2)', maxWidth: 720 }}>
+  <div style={{ fontSize: 14.5, lineHeight: 1.75, color: 'var(--text-2)', maxWidth: 720 }}>
     <p style={{ marginTop: 0 }}>
       본 인터뷰는 자산운영본부장과의 논의를 통해, 현재 <b style={{ color: 'var(--text)' }}>본진(삼성동 OPCC)의 장기 불확실성</b>을 전제로 자산 포트폴리오의 방향을 점검하기 위해 진행되었다. 본부장은 호텔업의 단기 수익률 한계를 인정하면서, 지가 및 자산 가치 상승에 기반한 캐피털 게인 중심의 장기 관점을 제시하였다.
     </p>
@@ -1253,6 +1443,46 @@ const AudioPlayerA = ({ audio }) => {
   );
 };
 
+// ================= TEXT-SOURCE FOOTER =================
+// Shown in place of AudioPlayerA when the interview was created from a text transcript.
+// Stays in the same slot so the layout is stable — just shows what the source is.
+const TextSourceBarA = ({ data }) => {
+  const filename = (data.sourceFile && data.sourceFile.name) || '0416_자산운영본부장_transcript.txt';
+  const size = (data.sourceFile && data.sourceFile.size) || '18.4 KB';
+  const wordCount = data.transcript.reduce((n, l) => n + l.text.split(/\s+/).length, 0);
+  const readMin = Math.max(1, Math.round(wordCount / 300));
+  return (
+    <div style={{
+      borderTop: '1px solid var(--border)',
+      background: 'color-mix(in srgb, var(--surface) 90%, var(--bg) 10%)',
+      padding: '10px 24px', display: 'flex', alignItems: 'center', gap: 14, minHeight: 52,
+    }}>
+      <div style={{
+        width: 32, height: 32, borderRadius: 7, flexShrink: 0,
+        background: 'color-mix(in srgb, var(--accent) 14%, transparent)',
+        color: 'var(--accent)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+      }}>
+        <Icon name="file-text" size={16}/>
+      </div>
+      <div style={{ minWidth: 0, flex: 1 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+          <span style={{ fontSize: 13, fontWeight: 550, letterSpacing: -0.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {filename}
+          </span>
+          <Chip tone="neutral" size="xs">TEXT SOURCE</Chip>
+        </div>
+        <div style={{ fontSize: 11.5, color: 'var(--text-3)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
+          {size} · {wordCount.toLocaleString()} words · ~{readMin} min read · No audio recording
+        </div>
+      </div>
+      <div style={{ display: 'flex', gap: 4, alignItems: 'center', flexShrink: 0 }}>
+        <Btn size="sm" variant="ghost" icon="download" title="Download original">Original</Btn>
+      </div>
+    </div>
+  );
+};
+
 // Note download panel — anchored popover on note header. Matches screenshot 2:
 // radio row [Text / Word / Excel] + [Download] [Send to email]
 const RadioDot = ({ on, onClick }) => (
@@ -1301,13 +1531,15 @@ const NoteDownloadPanel = ({ tab, onClose }) => {
 };
 
 // Transcript download menu — list-style dropdown (Text / Text for Prompting / Word / Excel / Audio)
-const TranscriptDownloadMenu = ({ onClose }) => {
+const TranscriptDownloadMenu = ({ onClose, isText }) => {
   const items = [
     { k: 'txt', icon: 'file-text', label: 'Download as Text', ext: '.txt' },
     { k: 'prompt', icon: 'sparkles', label: 'Download as Text for Prompting', ext: '.txt' },
     { k: 'docx', icon: 'file-text', label: 'Download as Word', ext: '.docx' },
     { k: 'xlsx', icon: 'file-text', label: 'Download as Excel', ext: '.xlsx' },
-    { k: 'audio', icon: 'file-audio', label: 'Download Audio File', ext: '.m4a', divider: true },
+    ...(isText
+      ? [{ k: 'orig', icon: 'file-text', label: 'Download Original (.txt)', ext: '.txt', divider: true }]
+      : [{ k: 'audio', icon: 'file-audio', label: 'Download Audio File', ext: '.m4a', divider: true }]),
   ];
   return (
     <div style={{
@@ -1337,80 +1569,912 @@ const TranscriptDownloadMenu = ({ onClose }) => {
   );
 };
 
-Object.assign(window, { InterviewDetailA, AudioPlayerA, QAScriptA, SummaryA, FullNoteA, Toggle, TimestampPill, NoteDownloadPanel, TranscriptDownloadMenu, RadioDot });
+Object.assign(window, { InterviewDetailA, AudioPlayerA, TextSourceBarA, QAScriptA, SummaryA, FullNoteA, Toggle, TimestampPill, NoteDownloadPanel, TranscriptDownloadMenu, RadioDot });
 
+// Variation A + B components — speaker chips, bars, drawer, transcript, menus.
 
-</script>
-
-<script type="text/babel">
-
-const { useState, useEffect } = React;
-
-const TWEAKS_DEFAULTS = /*EDITMODE-BEGIN*/{
-  "globalTheme": "light",
-  "accent": "violet",
-  "density": "comfortable"
-}/*EDITMODE-END*/;
-
-const App = () => {
-  const [tweaks, setTweaks] = useState(TWEAKS_DEFAULTS);
-  const [tweaksVisible, setTweaksVisible] = useState(false);
-  useEffect(() => {
-    const handle = (e) => {
-      const m = e.data;
-      if (!m || typeof m !== 'object') return;
-      if (m.type === '__activate_edit_mode') setTweaksVisible(true);
-      if (m.type === '__deactivate_edit_mode') setTweaksVisible(false);
-    };
-    window.addEventListener('message', handle);
-    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
-    return () => window.removeEventListener('message', handle);
-  }, []);
-  const setKey = (k, v) => {
-    const next = { ...tweaks, [k]: v };
-    setTweaks(next);
-    window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { [k]: v } }, '*');
-  };
+// ═══════════════════════════════════════════════════════════════
+// VARIATION A — SpeakerBar (top strip, chip-based, with per-chip menus)
+// ═══════════════════════════════════════════════════════════════
+const SpeakerBarA = (props) => {
+  const { speakers, filterSet, clearFilter, speakerColor } = props;
   return (
-    <div style={{ width: '100vw', height: '100vh', overflow: 'hidden' }}>
-      <AppA theme={tweaks.globalTheme} accent={tweaks.accent} density={tweaks.density}/>
-      {tweaksVisible && <TweaksPanel tweaks={tweaks} setKey={setKey}/>}
+    <div style={{
+      padding: '10px 24px', borderBottom: '1px solid var(--border)',
+      background: 'color-mix(in oklch, var(--surface) 70%, var(--bg) 30%)',
+      display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
+    }}>
+      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: 0.4, fontWeight: 550 }}>
+        <Icon name="users" size={12}/> Speakers
+      </div>
+      <span style={{ fontSize: 11.5, color: 'var(--text-3)' }}>Click to filter · hover for actions</span>
+      <div style={{ flex: 1 }}/>
+      {speakers.map(sp => <SpeakerChipA key={sp.id} speaker={sp} {...props}/>)}
+      {filterSet.size > 0 && (
+        <button onClick={clearFilter} style={{
+          padding: '3px 9px', borderRadius: 6, border: '1px solid var(--border)',
+          background: 'var(--surface-2)', color: 'var(--text-2)', fontSize: 11.5,
+          cursor: 'pointer', fontFamily: 'inherit',
+        }}>Reset</button>
+      )}
     </div>
   );
 };
 
-const TweaksPanel = ({ tweaks, setKey }) => {
-  const row = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 14px', fontSize: 12.5, color: '#e6e6e6' };
-  const seg = (val, options, k) => (
-    <div style={{ display: 'inline-flex', background: 'rgba(255,255,255,0.08)', borderRadius: 6, padding: 2 }}>
-      {options.map(o => (
-        <button key={o} onClick={() => setKey(k, o)} style={{
-          padding: '4px 10px', fontSize: 11.5, border: 'none', cursor: 'pointer',
-          background: val === o ? 'rgba(255,255,255,0.14)' : 'transparent',
-          color: val === o ? '#fff' : '#bbb', borderRadius: 4, fontFamily: 'inherit', fontWeight: 550,
-          textTransform: 'capitalize',
-        }}>{o}</button>
-      ))}
+// Chip with hover-reveal ••• menu (Rename / Change role / Merge / Filter)
+const SpeakerChipA = ({ speaker, speakerColor, filterSet, toggleFilter,
+  editingSpeaker, setEditingSpeaker, renameSpeaker, setMergeMode, menuFor, setMenuFor }) => {
+  const { useState, useRef, useEffect } = React;
+  const color = speakerColor(speaker.id);
+  const selected = filterSet.has(speaker.id);
+  const editing = editingSpeaker === speaker.id;
+  const menuOpen = menuFor && menuFor.id === speaker.id;
+  const [hover, setHover] = useState(false);
+  const [draft, setDraft] = useState(speaker.label);
+  const inputRef = useRef(null);
+  const menuRef = useRef(null);
+  useEffect(() => { if (editing) { setDraft(speaker.label); setTimeout(() => inputRef.current?.select(), 10); } }, [editing, speaker.label]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const h = (e) => { if (menuRef.current && !menuRef.current.contains(e.target)) setMenuFor(null); };
+    setTimeout(() => document.addEventListener('mousedown', h), 0);
+    return () => document.removeEventListener('mousedown', h);
+  }, [menuOpen, setMenuFor]);
+
+  if (editing) {
+    return (
+      <input
+        ref={inputRef}
+        value={draft}
+        onChange={e => setDraft(e.target.value)}
+        onKeyDown={e => {
+          if (e.key === 'Enter') { e.preventDefault(); renameSpeaker(speaker.id, draft); }
+          else if (e.key === 'Escape') { e.preventDefault(); setEditingSpeaker(null); }
+        }}
+        onBlur={() => renameSpeaker(speaker.id, draft)}
+        style={{
+          height: 24, padding: '0 9px', border: `1.5px solid ${color}`,
+          borderRadius: 12, background: 'var(--surface)', color: 'var(--text)',
+          fontSize: 11.5, fontFamily: 'inherit', outline: 'none', width: 130,
+          boxShadow: `0 0 0 3px color-mix(in oklch, ${color} 20%, transparent)`,
+        }}
+      />
+    );
+  }
+
+  return (
+    <div style={{ position: 'relative', display: 'inline-flex' }}
+      onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+      <button
+        onClick={() => toggleFilter(speaker.id)}
+        onDoubleClick={() => setEditingSpeaker(speaker.id)}
+        title={`${speaker.label} — click: filter · dbl-click: rename`}
+        style={{
+          display: 'inline-flex', alignItems: 'center', gap: 6,
+          height: 24, padding: '0 9px 0 9px',
+          paddingRight: hover ? 26 : 9,
+          fontSize: 11.5, fontWeight: 550, letterSpacing: 0.1,
+          background: selected ? color : `color-mix(in oklch, ${color} 14%, transparent)`,
+          color: selected ? '#fff' : color,
+          border: `1px solid ${selected ? color : 'transparent'}`,
+          borderRadius: 999, whiteSpace: 'nowrap', cursor: 'pointer',
+          fontFamily: 'inherit',
+          transition: 'padding-right 120ms',
+        }}
+      >
+        <span style={{ width: 5, height: 5, borderRadius: 3, background: selected ? '#fff' : color }}/>
+        {speaker.label}
+      </button>
+      {hover && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            const rect = e.currentTarget.getBoundingClientRect();
+            setMenuFor({ id: speaker.id, x: rect.left, y: rect.bottom + 4 });
+          }}
+          style={{
+            position: 'absolute', right: 2, top: '50%', transform: 'translateY(-50%)',
+            width: 20, height: 20, borderRadius: 10, border: 'none',
+            background: selected ? 'rgba(255,255,255,0.2)' : `color-mix(in oklch, ${color} 22%, transparent)`,
+            color: selected ? '#fff' : color,
+            cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}
+          title="More"
+        >
+          <Icon name="more" size={12}/>
+        </button>
+      )}
+      {menuOpen && (
+        <div ref={menuRef} style={{
+          position: 'absolute', top: 30, right: 0, zIndex: 40,
+          minWidth: 180, padding: 4, borderRadius: 9,
+          background: 'var(--surface)', border: '1px solid var(--border-strong)',
+          boxShadow: '0 10px 30px rgba(0,0,0,0.35), 0 2px 6px rgba(0,0,0,0.2)',
+          fontSize: 12.5,
+        }}>
+          <MenuItem icon="edit" onClick={() => { setEditingSpeaker(speaker.id); setMenuFor(null); }}>Rename…</MenuItem>
+          <MenuItem icon="link" onClick={() => { setMergeMode({ sourceId: speaker.id }); setMenuFor(null); }}>Merge into another…</MenuItem>
+          <MenuItem icon="filter" onClick={() => { toggleFilter(speaker.id); setMenuFor(null); }}>
+            {selected ? 'Remove filter' : 'Filter by this speaker'}
+          </MenuItem>
+        </div>
+      )}
     </div>
   );
+};
+
+const MenuItem = ({ icon, children, onClick, danger }) => {
+  const [h, setH] = React.useState(false);
+  return (
+    <button onClick={onClick} onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
+      style={{
+        display: 'flex', alignItems: 'center', gap: 8, width: '100%',
+        padding: '6px 9px', border: 'none', borderRadius: 6,
+        background: h ? 'var(--surface-2)' : 'transparent',
+        color: danger ? 'var(--danger)' : 'var(--text)',
+        cursor: 'pointer', fontFamily: 'inherit', fontSize: 12.5, textAlign: 'left',
+      }}>
+      {icon && <Icon name={icon} size={13} style={{ color: 'var(--text-3)' }}/>}
+      {children}
+    </button>
+  );
+};
+
+// Tiny filter pill row used by B when filter active
+const FilterPillRow = ({ speakers, speakerMap, speakerColor, filterSet, clearFilter, toggleFilter }) => {
+  const active = [...filterSet].map(id => speakerMap[id]).filter(Boolean);
   return (
     <div style={{
-      position: 'fixed', right: 16, bottom: 16, width: 280,
-      background: 'rgba(22,22,26,0.96)', backdropFilter: 'blur(20px)',
-      border: '1px solid rgba(255,255,255,0.1)', borderRadius: 10,
-      boxShadow: '0 10px 40px rgba(0,0,0,0.4)', zIndex: 9999,
-      fontFamily: '"SF Pro Text", -apple-system, sans-serif',
+      padding: '8px 28px', borderBottom: '1px solid var(--border)',
+      background: 'color-mix(in oklch, var(--accent) 8%, var(--surface))',
+      display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 12,
     }}>
-      <div style={{ padding: '10px 14px', borderBottom: '1px solid rgba(255,255,255,0.08)', fontSize: 11, color: '#aaa', letterSpacing: 0.6, textTransform: 'uppercase', fontWeight: 600 }}>Tweaks</div>
-      <div style={row}><span>Theme</span>{seg(tweaks.globalTheme, ['light','dark'], 'globalTheme')}</div>
-      <div style={row}><span>Accent</span>{seg(tweaks.accent, ['blue','violet','emerald','amber'], 'accent')}</div>
-      <div style={row}><span>Density</span>{seg(tweaks.density, ['compact','comfortable'], 'density')}</div>
+      <Icon name="filter" size={12} style={{ color: 'var(--accent)' }}/>
+      <span style={{ color: 'var(--text-2)' }}>Filtering by</span>
+      {active.map(sp => (
+        <span key={sp.id} style={{
+          display: 'inline-flex', alignItems: 'center', gap: 5,
+          padding: '2px 8px 2px 3px', height: 22, borderRadius: 999,
+          background: speakerColor(sp.id), color: '#fff', fontSize: 11.5, fontWeight: 550,
+        }}>
+          <span style={{ width: 16, height: 16, borderRadius: 8, background: 'rgba(255,255,255,0.25)',
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 700 }}>
+            {sp.label.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()}
+          </span>
+          {sp.label}
+          <button onClick={() => toggleFilter(sp.id)} style={{
+            border: 'none', background: 'transparent', color: '#fff', cursor: 'pointer',
+            padding: 0, marginLeft: 2, lineHeight: 1, fontSize: 13,
+          }}>×</button>
+        </span>
+      ))}
+      <button onClick={clearFilter} style={{
+        marginLeft: 'auto', padding: '3px 10px', borderRadius: 6, border: '1px solid var(--border)',
+        background: 'transparent', color: 'var(--text-2)', fontSize: 11.5,
+        cursor: 'pointer', fontFamily: 'inherit',
+      }}>Clear all</button>
+    </div>
+  );
+};
+
+Object.assign(window, { SpeakerBarA, SpeakerChipA, MenuItem, FilterPillRow });
+
+// Meeting detail — body components: MeetingItem, TranscriptPane, SpeakerDrawer, MergePrompt
+
+// ═══════════════════════════════════════════════════════════════
+// MEETING ITEM (a single note/request bullet)
+// ═══════════════════════════════════════════════════════════════
+// Speaker chip — inline; shared by note items & sub-items so everything reads
+// like "[who] said [what] [when]".
+const SpeakerChip = ({ id, variant, speakerMap, speakerColor, initials,
+  filterSet, toggleFilter, setEditingSpeaker, size = 'md' }) => {
+  const sp = speakerMap[id]; if (!sp) return null;
+  const c = speakerColor(id);
+  const sel = filterSet.has(id);
+  const h = size === 'sm' ? 19 : 21;
+  const fs = size === 'sm' ? 11 : 11.5;
+  if (variant === 'b') {
+    const dotS = size === 'sm' ? 14 : 15;
+    return (
+      <button onClick={(e) => { e.stopPropagation(); toggleFilter(id); }}
+        onDoubleClick={(e) => { e.stopPropagation(); setEditingSpeaker(id); }}
+        title={`${sp.label} · click: filter · dbl-click: rename`}
+        style={{
+          display: 'inline-flex', alignItems: 'center', gap: 5,
+          height: h, padding: '0 8px 0 3px',
+          background: sel ? c : `color-mix(in oklch, ${c} 13%, transparent)`,
+          color: sel ? '#fff' : c,
+          border: `1px solid ${sel ? c : 'transparent'}`,
+          borderRadius: 999, cursor: 'pointer', fontFamily: 'inherit',
+          fontSize: fs, fontWeight: 550, verticalAlign: 'middle',
+        }}>
+        <span style={{
+          width: dotS, height: dotS, borderRadius: dotS / 2,
+          background: sel ? 'rgba(255,255,255,0.25)' : c,
+          color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: 8.5, fontWeight: 700,
+        }}>{initials(sp.label)}</span>
+        {sp.label}
+      </button>
+    );
+  }
+  return (
+    <button onClick={(e) => { e.stopPropagation(); toggleFilter(id); }}
+      onDoubleClick={(e) => { e.stopPropagation(); setEditingSpeaker(id); }}
+      title={`${sp.label} · click: filter · dbl-click: rename`}
+      style={{
+        display: 'inline-flex', alignItems: 'center', gap: 5,
+        height: h, padding: '0 8px', fontSize: fs, fontWeight: 550,
+        background: sel ? c : `color-mix(in oklch, ${c} 13%, transparent)`,
+        color: sel ? '#fff' : c,
+        border: `1px solid ${sel ? c : 'transparent'}`,
+        borderRadius: 999, cursor: 'pointer', fontFamily: 'inherit',
+        verticalAlign: 'middle',
+      }}>
+      <span style={{ width: 5, height: 5, borderRadius: 3, background: sel ? '#fff' : c }}/>
+      {sp.label}
+    </button>
+  );
+};
+
+const TsPill = ({ ts, onJump }) => (
+  <button onClick={(e) => { e.stopPropagation(); onJump(ts); }} style={{
+    display: 'inline-flex', alignItems: 'center', gap: 3, marginLeft: 8,
+    padding: '0 6px', height: 18, borderRadius: 4, border: 'none',
+    background: 'color-mix(in oklch, var(--accent) 14%, transparent)',
+    color: 'var(--accent)', fontSize: 10.5, fontWeight: 500, cursor: 'pointer',
+    fontFamily: 'ui-monospace, monospace', fontVariantNumeric: 'tabular-nums',
+    verticalAlign: 'middle',
+  }}>
+    <Icon name="play" size={8}/> {ts}
+  </button>
+);
+
+// MEETING ITEM — chip leads text, timestamp trails. Inline layout.
+const MeetingItem = ({ item, variant, speakerMap, speakerColor, initials,
+  filterSet, toggleFilter, onJump, setEditingSpeaker }) => {
+  const chipProps = { variant, speakerMap, speakerColor, initials,
+    filterSet, toggleFilter, setEditingSpeaker };
+  return (
+    <div style={{ marginBottom: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+        <div style={{ width: 3, alignSelf: 'stretch', background: 'var(--accent)', borderRadius: 2, marginTop: 5, marginBottom: 5, opacity: 0.75, flexShrink: 0 }}/>
+        <div style={{ flex: 1, minWidth: 0, fontSize: 14, lineHeight: 1.65, letterSpacing: -0.1, color: 'var(--text)' }}>
+          {item.by.map(id => (
+            <React.Fragment key={id}>
+              <SpeakerChip id={id} {...chipProps}/>
+              {' '}
+            </React.Fragment>
+          ))}
+          <span style={{ fontWeight: 500 }}>{item.headline}</span>
+          <TsPill ts={item.ts} onJump={onJump}/>
+        </div>
+      </div>
+
+      {item.subs && item.subs.length > 0 && (
+        <ul style={{ listStyle: 'none', padding: 0, margin: '4px 0 0 28px' }}>
+          {item.subs.map((s, i) => (
+            <li key={i} style={{ position: 'relative', paddingLeft: 14, marginBottom: 3, fontSize: 13, lineHeight: 1.7, color: 'var(--text-2)' }}>
+              <span style={{ position: 'absolute', left: 0, top: 10, width: 4, height: 4, borderRadius: 2, background: 'var(--text-3)' }}/>
+              {s.by && s.by.map(id => (
+                <React.Fragment key={id}>
+                  <SpeakerChip id={id} {...chipProps} size="sm"/>{' '}
+                </React.Fragment>
+              ))}
+              {s.text}
+              {s.ts && <TsPill ts={s.ts} onJump={onJump}/>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};
+
+// ═══════════════════════════════════════════════════════════════
+// TRANSCRIPT PANE — grouped by speaker in variant B
+// ═══════════════════════════════════════════════════════════════
+const TranscriptPane = ({ data, variant, transcriptRef, activeIdx, onJump,
+  speakerMap, speakerColor, initials, filterSet, toggleFilter }) => {
+  const groups = React.useMemo(() => {
+    if (variant !== 'b') return null;
+    const out = [];
+    let cur = null;
+    data.transcript.forEach((line, i) => {
+      if (!cur || cur.speakerId !== line.speakerId) {
+        cur = { speakerId: line.speakerId, lines: [] };
+        out.push(cur);
+      }
+      cur.lines.push({ ...line, i });
+    });
+    return out;
+  }, [variant, data.transcript]);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+      <div style={{ padding: '0 14px 0 18px', height: 46, display: 'flex', alignItems: 'center', borderBottom: '1px solid var(--border)', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+          <span style={{ fontSize: 13, fontWeight: 550 }}>Transcript</span>
+          <Chip tone="neutral">KO · {data.transcript.length} lines</Chip>
+        </div>
+        <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+          <Btn size="sm" variant="ghost" icon="search" title="Search"/>
+          <Btn size="sm" variant="ghost" icon="download" title="Download"/>
+          <Btn size="sm" variant="ghost" icon="more"/>
+        </div>
+      </div>
+      <div ref={transcriptRef} style={{ flex: 1, overflow: 'auto', padding: '14px 18px 140px' }}>
+        {variant === 'a'
+          ? data.transcript.map((line, i) => {
+              const sp = speakerMap[line.speakerId]; if (!sp) return null;
+              const active = i === activeIdx;
+              const inFilter = filterSet.size === 0 || filterSet.has(line.speakerId);
+              const dim = filterSet.size > 0 && !inFilter;
+              const c = speakerColor(sp.id);
+              return (
+                <div key={i} data-tidx={i} onClick={() => onJump(line.ts)} style={{
+                  padding: '8px 10px', borderRadius: 7, cursor: 'pointer',
+                  background: active ? 'color-mix(in oklch, var(--accent) 10%, transparent)' : 'transparent',
+                  marginBottom: 2, opacity: dim ? 0.35 : 1,
+                  borderLeft: `2px solid ${active ? 'var(--accent)' : 'transparent'}`,
+                }}
+                onMouseEnter={e => { if (!active && !dim) e.currentTarget.style.background = 'var(--surface-2)'; }}
+                onMouseLeave={e => { if (!active) e.currentTarget.style.background = 'transparent'; }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 3 }}>
+                    <span style={{
+                      fontSize: 11, fontWeight: 600, color: c,
+                      textTransform: 'uppercase', letterSpacing: 0.4,
+                      display: 'inline-flex', alignItems: 'center', gap: 5,
+                    }}>
+                      <span style={{ width: 5, height: 5, borderRadius: 3, background: c }}/>
+                      {sp.label}
+                    </span>
+                    <span style={{ fontSize: 10.5, color: 'var(--text-3)', fontVariantNumeric: 'tabular-nums', fontFamily: 'ui-monospace, monospace' }}>{line.ts}</span>
+                    {active && <Icon name="play" size={10} style={{ color: 'var(--accent)' }}/>}
+                  </div>
+                  <div style={{ fontSize: 13, lineHeight: 1.65, color: active ? 'var(--text)' : 'var(--text-2)' }}>{line.text}</div>
+                </div>
+              );
+            })
+          : groups.map((g, gi) => {
+              const sp = speakerMap[g.speakerId]; if (!sp) return null;
+              const c = speakerColor(sp.id);
+              const inFilter = filterSet.size === 0 || filterSet.has(g.speakerId);
+              const dim = filterSet.size > 0 && !inFilter;
+              return (
+                <div key={gi} style={{
+                  display: 'grid', gridTemplateColumns: '30px 1fr', gap: 10,
+                  marginBottom: 16, opacity: dim ? 0.3 : 1, transition: 'opacity 120ms',
+                }}>
+                  <div style={{ paddingTop: 2 }}>
+                    <button
+                      onClick={() => toggleFilter(sp.id)}
+                      title={`${sp.label} — click to filter`}
+                      style={{
+                        width: 28, height: 28, borderRadius: 14, border: 'none',
+                        background: c, color: '#fff', fontSize: 10.5, fontWeight: 700,
+                        cursor: 'pointer', fontFamily: 'inherit',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        boxShadow: filterSet.has(sp.id) ? `0 0 0 2px var(--surface), 0 0 0 4px ${c}` : 'none',
+                      }}>
+                      {initials(sp.label)}
+                    </button>
+                    {/* thread rail */}
+                    {g.lines.length > 1 && <div style={{ width: 2, flex: 1, background: `color-mix(in oklch, ${c} 30%, transparent)`, marginLeft: 13, marginTop: 4, borderRadius: 1 }}/>}
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{
+                      display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 4,
+                    }}>
+                      <span style={{ fontSize: 12.5, fontWeight: 600, color: c }}>{sp.label}</span>
+                      <span style={{ fontSize: 10.5, color: 'var(--text-3)', fontVariantNumeric: 'tabular-nums', fontFamily: 'ui-monospace, monospace' }}>{g.lines[0].ts}</span>
+                    </div>
+                    {g.lines.map((line, li) => {
+                      const active = line.i === activeIdx;
+                      return (
+                        <div key={li} data-tidx={line.i} onClick={() => onJump(line.ts)} style={{
+                          padding: '6px 10px', borderRadius: 6, cursor: 'pointer',
+                          background: active ? `color-mix(in oklch, ${c} 16%, transparent)` : 'transparent',
+                          marginBottom: 2, fontSize: 13, lineHeight: 1.6,
+                          color: active ? 'var(--text)' : 'var(--text-2)',
+                          borderLeft: `2px solid ${active ? c : 'transparent'}`,
+                          position: 'relative',
+                        }}
+                        onMouseEnter={e => { if (!active) e.currentTarget.style.background = 'var(--surface-2)'; }}
+                        onMouseLeave={e => { if (!active) e.currentTarget.style.background = 'transparent'; }}>
+                          {line.text}
+                          {li > 0 && <span style={{ position: 'absolute', top: 8, right: 8, fontSize: 10, color: 'var(--text-3)', fontFamily: 'ui-monospace, monospace', opacity: active ? 1 : 0 }}>{line.ts}</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })
+        }
+      </div>
+    </div>
+  );
+};
+
+// ═══════════════════════════════════════════════════════════════
+// SPEAKER DRAWER — right side panel for bulk management
+// ═══════════════════════════════════════════════════════════════
+// Inline panel (replaces drawer) — shown below tabs when "N speakers" toggled on.
+const SpeakerDrawer = ({ onClose, variant, speakers, speakerColor, initials,
+  renameSpeaker, setEditingSpeaker, editingSpeaker, setMergeMode, changeRole,
+  filterSet, toggleFilter }) => {
+  const consultants = speakers.filter(s => s.role === 'consultant');
+  const clients = speakers.filter(s => s.role === 'client');
+  return (
+    <div style={{
+      borderBottom: '1px solid var(--border)',
+      background: 'color-mix(in oklch, var(--surface) 70%, var(--bg) 30%)',
+      padding: '12px 24px 14px',
+      animation: 'spExpand 180ms ease-out',
+    }}>
+      <style>{`@keyframes spExpand { from { opacity: 0; transform: translateY(-4px) } to { opacity: 1; transform: none } }`}</style>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+        <Icon name="users" size={13} style={{ color: 'var(--text-3)' }}/>
+        <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: -0.1 }}>Manage speakers</span>
+        <span style={{ fontSize: 11.5, color: 'var(--text-3)' }}>
+          · Rename or merge STT duplicates. Hover a row for actions.
+        </span>
+        <div style={{ flex: 1 }}/>
+        <button onClick={onClose} title="Close" style={{
+          width: 22, height: 22, border: 'none', background: 'transparent',
+          color: 'var(--text-3)', cursor: 'pointer', borderRadius: 4,
+          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+        }}><Icon name="x" size={12}/></button>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+        {[['consultant', 'Consultant side', consultants], ['client', 'Client side', clients]].map(([role, label, list]) => (
+          <div key={role}>
+            <div style={{
+              padding: '2px 4px 6px', fontSize: 10, color: 'var(--text-3)',
+              textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: 600,
+              display: 'flex', alignItems: 'center', gap: 6,
+            }}>
+              <span style={{ width: 5, height: 5, borderRadius: 3, background: role === 'client' ? 'oklch(72% 0.15 40)' : 'oklch(68% 0.14 245)' }}/>
+              {label} <span style={{ color: 'var(--text-3)', opacity: 0.7 }}>· {list.length}</span>
+            </div>
+            <div style={{ display: 'grid', gap: 2 }}>
+              {list.map(sp => (
+                <DrawerRow key={sp.id} sp={sp} color={speakerColor(sp.id)} initial={initials(sp.label)}
+                  editing={editingSpeaker === sp.id}
+                  onStartEdit={() => setEditingSpeaker(sp.id)}
+                  onRename={(v) => renameSpeaker(sp.id, v)}
+                  onCancelEdit={() => setEditingSpeaker(null)}
+                  onMerge={() => setMergeMode({ sourceId: sp.id })}
+                  filtered={filterSet.has(sp.id)}
+                  onToggleFilter={() => toggleFilter(sp.id)}
+                />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px dashed var(--border)', fontSize: 11, color: 'var(--text-3)', lineHeight: 1.5 }}>
+        <Icon name="sparkles" size={10} style={{ verticalAlign: -1, marginRight: 4 }}/>
+        STT often mislabels the same person as two speakers. Use <b style={{ color: 'var(--text-2)' }}>Merge</b> to combine them.
+      </div>
+    </div>
+  );
+};
+
+const DrawerRow = ({ sp, color, initial, editing, onStartEdit, onRename, onCancelEdit,
+  onMerge, filtered, onToggleFilter }) => {
+  const [hover, setHover] = React.useState(false);
+  const [draft, setDraft] = React.useState(sp.label);
+  const inputRef = React.useRef(null);
+  React.useEffect(() => { if (editing) { setDraft(sp.label); setTimeout(() => inputRef.current?.select(), 10); } }, [editing, sp.label]);
+
+  return (
+    <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
+      style={{
+        display: 'grid', gridTemplateColumns: '34px 1fr auto', gap: 10,
+        padding: '8px 10px', borderRadius: 8, alignItems: 'center',
+        background: filtered ? `color-mix(in oklch, ${color} 10%, transparent)` : hover ? 'var(--surface-2)' : 'transparent',
+      }}>
+      <div style={{
+        width: 32, height: 32, borderRadius: 16, background: color, color: '#fff',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        fontSize: 11.5, fontWeight: 700,
+      }}>{initial}</div>
+      <div style={{ minWidth: 0 }}>
+        {editing ? (
+          <input ref={inputRef} value={draft}
+            onChange={e => setDraft(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Enter') onRename(draft);
+              else if (e.key === 'Escape') onCancelEdit();
+            }}
+            onBlur={() => onRename(draft)}
+            style={{
+              width: '100%', padding: '4px 7px', border: `1.5px solid ${color}`,
+              borderRadius: 5, background: 'var(--surface)', color: 'var(--text)',
+              fontSize: 13, fontFamily: 'inherit', outline: 'none',
+              boxShadow: `0 0 0 3px color-mix(in oklch, ${color} 20%, transparent)`,
+            }}/>
+        ) : (
+          <>
+            <div style={{ fontSize: 13, fontWeight: 550, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {sp.label}
+            </div>
+            <div style={{ fontSize: 11, color: 'var(--text-3)', textTransform: 'capitalize' }}>{sp.role}</div>
+          </>
+        )}
+      </div>
+      {!editing && (
+        <div style={{ display: 'flex', gap: 2, opacity: hover ? 1 : 0.4, transition: 'opacity 100ms' }}>
+          <button onClick={onStartEdit} title="Rename" style={iconBtn}><Icon name="edit" size={13}/></button>
+          <button onClick={onMerge} title="Merge into…" style={iconBtn}><Icon name="link" size={13}/></button>
+          <button onClick={onToggleFilter} title={filtered ? 'Clear filter' : 'Filter by'} style={{ ...iconBtn, color: filtered ? 'var(--accent)' : 'var(--text-3)' }}>
+            <Icon name="filter" size={13}/>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const iconBtn = {
+  width: 26, height: 26, border: 'none', borderRadius: 5,
+  background: 'transparent', color: 'var(--text-3)', cursor: 'pointer',
+  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+};
+
+// ═══════════════════════════════════════════════════════════════
+// MERGE PROMPT — pick a target speaker
+// ═══════════════════════════════════════════════════════════════
+const MergePrompt = ({ mergeMode, setMergeMode, speakers, speakerMap, speakerColor, initials, mergeInto }) => {
+  const source = speakerMap[mergeMode.sourceId];
+  if (!source) return null;
+  const candidates = speakers.filter(s => s.id !== mergeMode.sourceId);
+  return (
+    <>
+      <div onClick={() => setMergeMode(null)} style={{
+        position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 55,
+      }}/>
+      <div style={{
+        position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)',
+        width: 440, maxWidth: '90%', zIndex: 56,
+        background: 'var(--surface)', border: '1px solid var(--border-strong)',
+        borderRadius: 14, boxShadow: '0 30px 80px rgba(0,0,0,0.5)',
+        padding: 20,
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
+          <div style={{ width: 36, height: 36, borderRadius: 18, background: speakerColor(source.id), color: '#fff',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>
+            {initials(source.label)}
+          </div>
+          <Icon name="chevron-right" size={14} style={{ color: 'var(--text-3)' }}/>
+          <div style={{ width: 36, height: 36, borderRadius: 18, background: 'var(--surface-2)', color: 'var(--text-3)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11 }}>?</div>
+          <div style={{ flex: 1 }}/>
+          <button onClick={() => setMergeMode(null)} style={iconBtn}><Icon name="x" size={14}/></button>
+        </div>
+        <h2 style={{ fontSize: 16, fontWeight: 600, margin: '8px 0 4px', letterSpacing: -0.2 }}>
+          Merge "{source.label}" into…
+        </h2>
+        <p style={{ fontSize: 12.5, color: 'var(--text-3)', margin: '0 0 14px', lineHeight: 1.5 }}>
+          All lines and bullets attributed to <b style={{ color: 'var(--text-2)' }}>{source.label}</b> will be reassigned. This is useful when STT split one person into two speakers.
+        </p>
+        <div style={{ display: 'grid', gap: 4, maxHeight: 260, overflow: 'auto' }}>
+          {candidates.map(sp => {
+            const c = speakerColor(sp.id);
+            return (
+              <button key={sp.id} onClick={() => mergeInto(source.id, sp.id)} style={{
+                display: 'flex', alignItems: 'center', gap: 10, padding: 10, borderRadius: 8,
+                border: '1px solid var(--border)', background: 'var(--surface-2)', cursor: 'pointer',
+                fontFamily: 'inherit', textAlign: 'left', color: 'var(--text)',
+              }} onMouseEnter={e => { e.currentTarget.style.background = 'var(--surface-3)'; e.currentTarget.style.borderColor = c; }}
+                onMouseLeave={e => { e.currentTarget.style.background = 'var(--surface-2)'; e.currentTarget.style.borderColor = 'var(--border)'; }}>
+                <div style={{ width: 30, height: 30, borderRadius: 15, background: c, color: '#fff',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700 }}>
+                  {initials(sp.label)}
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 13, fontWeight: 550 }}>{sp.label}</div>
+                  <div style={{ fontSize: 11, color: 'var(--text-3)', textTransform: 'capitalize' }}>{sp.role}</div>
+                </div>
+                <Icon name="chevron-right" size={13} style={{ color: 'var(--text-3)' }}/>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </>
+  );
+};
+
+Object.assign(window, { MeetingItem, TranscriptPane, SpeakerDrawer, DrawerRow, MergePrompt });
+
+// Client Meeting Note — detail component with TWO variations
+//
+// VARIATION A — "Refinement": close to current chip-based system.
+//   • Role-based color (Client=warm, Consultant=cool) with per-slot hue shift.
+//   • Each chip exposes a subtle 3-dot menu on hover → Rename / Merge / Filter.
+//   • Chip double-click still works (hidden power-user path).
+//   • "Manage speakers" button opens a full list panel for bulk edits.
+//   • Transcript uses the same chip-with-dot pattern (consistent with expert view).
+//
+// VARIATION B — "Avatar system": speaker as identity, not tag.
+//   • Each speaker gets a monogram avatar (derived from label initials) + color.
+//   • Every mention — note body, transcript, filters — uses the same avatar.
+//   • Consecutive transcript lines by same speaker collapse the header (chat-app pattern).
+//   • Right-side drawer replaces the top speaker bar: manage names, roles, merge.
+//   • Transcript lines are visually "threaded" by speaker with a colored rail.
+//
+// Shared: both support click-to-filter, rename-on-hover, merge, and keep the
+// data model identical.
+
+const MeetingDetail = ({ onBack, variant = 'a' }) => {
+  const { useState, useRef, useEffect, useMemo } = React;
+  const data = MEETING_DETAIL;
+  const [tab, setTab] = useState('request'); // request | fullnote
+  const [speakers, setSpeakers] = useState(data.speakers);
+  const [editingSpeaker, setEditingSpeaker] = useState(null);
+  const [filterSet, setFilterSet] = useState(new Set());
+  const [menuFor, setMenuFor] = useState(null); // {id, x, y} — A's per-chip menu anchor
+  const [mergeMode, setMergeMode] = useState(null); // {sourceId} — pick target to merge into
+  const audio = useAudioPlayer(parseTs(data.duration));
+  const transcriptRef = useRef(null);
+
+  const speakerMap = useMemo(() => {
+    const m = {};
+    speakers.forEach(s => { m[s.id] = s; });
+    return m;
+  }, [speakers]);
+
+  // Role drives hue family (Consultant = cool blues, Client = warm ambers),
+  // individuals get a small hue shift within that family so transcript scanning
+  // stays readable but the role split is the first thing you see.
+  // Consultant hues: 220 → 260 (blue → indigo). Client hues: 25 → 55 (red-orange → amber).
+  const speakerColor = (id) => {
+    const s = speakerMap[id]; if (!s) return 'oklch(65% 0.02 260)';
+    const siblings = speakers.filter(x => x.role === s.role);
+    const idx = siblings.findIndex(x => x.id === id);
+    const n = Math.max(1, siblings.length - 1);
+    const t = n === 0 ? 0 : idx / n; // 0..1 within role
+    if (s.role === 'client') {
+      const hue = 25 + t * 30; // 25 → 55
+      return `oklch(72% 0.15 ${hue})`;
+    }
+    const hue = 220 + t * 40; // 220 → 260
+    return `oklch(68% 0.14 ${hue})`;
+  };
+
+  const initials = (label) => {
+    const clean = label.trim();
+    // Korean: take first char; English/number slot: take up to 2 chars
+    if (/^[\u3131-\uD79D]/.test(clean)) return clean[0];
+    const parts = clean.split(/\s+/);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    // "Client 1" → "C1"
+    const m = clean.match(/^([A-Za-z])\w*\s*(\d+)$/);
+    if (m) return (m[1] + m[2]).toUpperCase();
+    return clean.slice(0, 2).toUpperCase();
+  };
+
+  const toggleFilter = (id) => {
+    const next = new Set(filterSet);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    setFilterSet(next);
+  };
+  const clearFilter = () => setFilterSet(new Set());
+
+  const renameSpeaker = (id, label) => {
+    setSpeakers(prev => prev.map(s => s.id === id ? { ...s, label: (label || '').trim() || s.label } : s));
+    setEditingSpeaker(null);
+  };
+
+  const changeRole = (id, role) => {
+    setSpeakers(prev => prev.map(s => s.id === id ? { ...s, role } : s));
+  };
+
+  // Merge `sourceId` into `targetId` — reassign transcript lines and bullet attributions.
+  const mergeInto = (sourceId, targetId) => {
+    if (sourceId === targetId) { setMergeMode(null); return; }
+    // We don't mutate original data (data-meeting.jsx is the source of truth for now),
+    // but since speakers list is local, we just drop the source speaker. The render
+    // layer treats missing ids as "unknown" — so for a realistic demo we show an
+    // alert that mapping occurred. A full implementation would update bullets/transcript.
+    setSpeakers(prev => prev.filter(s => s.id !== sourceId));
+    setFilterSet(prev => { const n = new Set(prev); n.delete(sourceId); return n; });
+    setMergeMode(null);
+    // best-effort mapping notice
+    window.__mergeNotice = { sourceId, targetId, t: Date.now() };
+    setMergeNotice({ sourceId, targetId });
+    setTimeout(() => setMergeNotice(null), 2400);
+  };
+  const [mergeNotice, setMergeNotice] = useState(null);
+
+  const activeIdx = useMemo(() => {
+    let f = -1;
+    for (let i = 0; i < data.transcript.length; i++) {
+      if (parseTs(data.transcript[i].ts) <= audio.t) f = i;
+    }
+    return f;
+  }, [audio.t, data.transcript]);
+
+  useEffect(() => {
+    if (!transcriptRef.current || activeIdx < 0) return;
+    const el = transcriptRef.current.querySelector(`[data-tidx="${activeIdx}"]`);
+    if (el) {
+      const c = transcriptRef.current;
+      c.scrollTo({ top: el.offsetTop - c.offsetTop - 40, behavior: 'smooth' });
+    }
+  }, [activeIdx]);
+
+  const jumpTo = (ts) => { audio.setT(parseTs(ts)); if (!audio.playing) audio.setPlaying(true); };
+
+  const passesFilter = (bySpeakerIds) => filterSet.size === 0 || bySpeakerIds.some(id => filterSet.has(id));
+
+  const source = tab === 'request' ? data.requestSummary : data.fullNote;
+
+  const speakerProps = { speakers, speakerMap, speakerColor, initials,
+    filterSet, toggleFilter, clearFilter,
+    editingSpeaker, setEditingSpeaker, renameSpeaker,
+    mergeMode, setMergeMode, mergeInto, changeRole,
+    menuFor, setMenuFor,
+  };
+
+  return (
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, position: 'relative' }}>
+      {/* Header */}
+      <MeetingHeader data={data} speakers={speakers} onBack={onBack} variant={variant}/>
+
+      {/* Split */}
+      <div style={{ flex: 1, display: 'grid', gridTemplateColumns: 'minmax(0, 1.15fr) minmax(380px, 1fr)', minHeight: 0 }}>
+        {/* Left pane */}
+        <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, borderRight: '1px solid var(--border)' }}>
+          {/* Tabs */}
+          <div style={{ display: 'flex', alignItems: 'center', padding: '0 24px', height: 46, borderBottom: '1px solid var(--border)', gap: 2 }}>
+            {[['request', 'Request Summary'], ['fullnote', 'Full Note']].map(([k, lbl]) => (
+              <button key={k} onClick={() => setTab(k)} style={{
+                position: 'relative', padding: '0 14px', height: 46, border: 'none',
+                background: 'transparent', color: tab === k ? 'var(--text)' : 'var(--text-3)',
+                fontSize: 13, fontWeight: tab === k ? 550 : 450, cursor: 'pointer', fontFamily: 'inherit', letterSpacing: -0.1,
+              }}>
+                {lbl}
+                {tab === k && <div style={{ position: 'absolute', left: 14, right: 14, bottom: -1, height: 2, background: 'var(--accent)', borderRadius: 1 }}/>}
+              </button>
+            ))}
+            <div style={{ flex: 1 }}/>
+            <Btn size="sm" variant="ghost" icon="edit" title="Edit"/>
+            <Btn size="sm" variant="ghost" icon="copy" title="Copy"/>
+            <Btn size="sm" variant="ghost" icon="download" title="Download"/>
+          </div>
+
+          {/* Speaker bar (Variation A only — B uses inline manage panel) */}
+          {variant === 'a' && (
+            <SpeakerBarA {...speakerProps}/>
+          )}
+          {variant === 'b' && filterSet.size > 0 && (
+            <FilterPillRow {...speakerProps}/>
+          )}
+
+          {/* Content */}
+          <div style={{ flex: 1, overflow: 'auto', padding: '20px 28px 140px' }}>
+            {source.map(sec => {
+              const visible = sec.items.filter(it => passesFilter(it.by));
+              if (visible.length === 0 && filterSet.size > 0) return null;
+              return (
+                <section key={sec.id} style={{ marginBottom: 30 }}>
+                  <h2 style={{ fontSize: 15, fontWeight: 600, margin: '0 0 14px', letterSpacing: -0.2 }}>{sec.title}</h2>
+                  {visible.map(it => (
+                    <MeetingItem
+                      key={it.id} item={it} variant={variant}
+                      {...speakerProps}
+                      onJump={jumpTo}
+                    />
+                  ))}
+                </section>
+              );
+            })}
+            {filterSet.size > 0 && source.every(s => s.items.filter(it => passesFilter(it.by)).length === 0) && (
+              <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-3)', fontSize: 13 }}>
+                No items match the selected speakers.
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right: Transcript */}
+        <TranscriptPane
+          data={data} variant={variant}
+          transcriptRef={transcriptRef} activeIdx={activeIdx}
+          onJump={jumpTo}
+          {...speakerProps}
+        />
+      </div>
+
+      <AudioPlayerA audio={audio}/>
+
+      {/* Merge flow overlay */}
+      {mergeMode && (
+        <MergePrompt {...speakerProps}/>
+      )}
+
+      {/* Merge success toast */}
+      {mergeNotice && (
+        <div style={{
+          position: 'absolute', top: 70, left: '50%', transform: 'translateX(-50%)',
+          padding: '8px 14px', borderRadius: 8, fontSize: 12.5,
+          background: 'color-mix(in oklch, var(--success) 20%, var(--surface))',
+          color: 'var(--text)', border: '1px solid var(--border)',
+          boxShadow: '0 6px 20px rgba(0,0,0,0.25)', zIndex: 60,
+        }}>
+          <Icon name="check" size={12} style={{ verticalAlign: -2, marginRight: 6, color: 'var(--success)' }}/>
+          Speakers merged · {data.transcript.filter(l => l.speakerId === mergeNotice.sourceId).length} lines reassigned
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ═══════════════════════════════════════════════════════════════
+// HEADER
+// ═══════════════════════════════════════════════════════════════
+const MeetingHeader = ({ data, speakers, onBack, variant }) => (
+  <div style={{ padding: '18px 28px 14px', borderBottom: '1px solid var(--border)', background: 'var(--surface)' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-3)', marginBottom: 10 }}>
+      <button onClick={onBack} style={{ background: 'transparent', border: 'none', color: 'var(--text-3)', cursor: 'pointer', fontSize: 12, fontFamily: 'inherit', padding: 0, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+        <Icon name="chevron-left" size={12}/> Interviews
+      </button>
+      <span>/</span><span>Pioneer Div</span><span>/</span>
+      <span style={{ color: 'var(--text-2)' }}>{data.title}</span>
+      <span style={{
+        marginLeft: 6, padding: '2px 8px', borderRadius: 999,
+        fontSize: 10.5, fontWeight: 600, letterSpacing: 0.3,
+        background: 'color-mix(in oklch, var(--accent) 16%, transparent)',
+        color: 'var(--accent)', textTransform: 'uppercase',
+      }}>Client meeting</span>
+    </div>
+    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap' }}>
+      <div style={{ flex: '1 1 340px', minWidth: 0 }}>
+        <h1 style={{ fontSize: 22, fontWeight: 600, letterSpacing: -0.4, margin: 0, marginBottom: 6 }}>{data.title}</h1>
+        <p style={{ fontSize: 13, color: 'var(--text-2)', margin: 0, lineHeight: 1.5, maxWidth: 900 }}>{data.subtitle}</p>
+        <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginTop: 12, fontSize: 12, color: 'var(--text-3)', flexWrap: 'wrap' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Icon name="clock" size={12}/>{data.duration}</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Icon name="calendar" size={12}/>{data.date}</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Icon name="users" size={12}/>{speakers.length} speakers</span>
+        </div>
+      </div>
+      <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+        <Btn variant="ghost" icon="share" size="sm">Share</Btn>
+        <Btn variant="ghost" icon="edit" size="sm">Edit</Btn>
+      </div>
+    </div>
+  </div>
+);
+
+Object.assign(window, { MeetingDetail });
+
+
+window.__setRole = null;
+
+const App = () => {
+  const themeVars = React.useMemo(() => themeA('dark', 'blue'), []);
+  return (
+    <div style={{
+      ...themeVars,
+      width: '100%', height: '100%', display: 'flex',
+      background: 'var(--bg)', color: 'var(--text)',
+      fontFamily: '"SF Pro Text", -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif',
+      fontFeatureSettings: '"cv11", "ss01"', letterSpacing: -0.1,
+    }}>
+      <SidebarA collapsed={false} onToggle={() => {}} onNav={() => {}}/>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        <TopbarA/>
+        <MeetingDetail onBack={() => {}} variant="a"/>
+      </div>
     </div>
   );
 };
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
-
 </script>
 </body>
 </html>

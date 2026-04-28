@@ -67,6 +67,8 @@ const Icon = ({ name, size = 16, stroke = 1.6, className = '', style = {} }) => 
     case 'moon': return <svg {...props}><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>;
     case 'kbd-cmd': return <svg {...props}><path d="M9 15a2.5 2.5 0 1 1-2.5-2.5H9zM15 15a2.5 2.5 0 1 0 2.5-2.5H15zM9 9a2.5 2.5 0 1 1-2.5 2.5H9zM15 9a2.5 2.5 0 1 0 2.5 2.5H15zM9 9h6v6H9z"/></svg>;
     case 'tag': return <svg {...props}><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1"/></svg>;
+    case 'folder': return <svg {...props}><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>;
+    case 'lock': return <svg {...props}><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>;
     case 'speaker': return <svg {...props}><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>;
     case 'dot': return <svg {...props} fill="currentColor" stroke="none"><circle cx="12" cy="12" r="3"/></svg>;
     case 'more': return <svg {...props}><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>;
@@ -365,17 +367,20 @@ const themeA = (theme, accent) => {
       '--analyst': 'oklch(62% 0.14 45)', '--expert': 'oklch(55% 0.16 250)',
     };
   }
+  // Dark mode tokens — tuned for long-form reading.
+  // Avoid pure black; off-white text reduces halation/eye strain.
+  // Reading body (--text-2) is intentionally lifted to ~80% L for long notes.
   return {
-    '--bg': 'oklch(16% 0.008 260)',
-    '--surface': 'oklch(19% 0.01 260)',
-    '--surface-2': 'oklch(22% 0.01 260)',
-    '--surface-3': 'oklch(26% 0.012 260)',
-    '--sidebar': 'oklch(14% 0.008 260)',
-    '--border': 'oklch(26% 0.01 260)',
-    '--border-strong': 'oklch(34% 0.012 260)',
-    '--text': 'oklch(95% 0.005 260)',
-    '--text-2': 'oklch(72% 0.008 260)',
-    '--text-3': 'oklch(55% 0.01 260)',
+    '--bg': 'oklch(18% 0.008 260)',
+    '--surface': 'oklch(21% 0.01 260)',
+    '--surface-2': 'oklch(24% 0.01 260)',
+    '--surface-3': 'oklch(28% 0.012 260)',
+    '--sidebar': 'oklch(15% 0.008 260)',
+    '--border': 'oklch(28% 0.01 260)',
+    '--border-strong': 'oklch(36% 0.012 260)',
+    '--text': 'oklch(92% 0.005 260)',
+    '--text-2': 'oklch(80% 0.008 260)',
+    '--text-3': 'oklch(60% 0.01 260)',
     '--accent': a.accent, '--accent-2': a.accent2, '--accent-hover': a.accentHover,
     '--chip-bg': 'oklch(26% 0.01 260)', '--chip-fg': 'oklch(78% 0.01 260)',
     '--success': 'oklch(72% 0.14 150)', '--warning': 'oklch(78% 0.14 70)', '--danger': 'oklch(68% 0.18 25)',
@@ -478,36 +483,38 @@ const EditableCell = ({ value, editing, onStart, onCommit, onCancel, placeholder
 
   if (editing) {
     return (
-      <input
-        ref={inputRef}
-        value={draft}
-        onChange={e => setDraft(e.target.value)}
-        onKeyDown={e => {
-          if (e.key === 'Enter') { e.preventDefault(); onCommit(draft.trim()); }
-          else if (e.key === 'Escape') { e.preventDefault(); onCancel(); }
-        }}
-        onBlur={() => onCommit(draft.trim())}
-        onClick={e => e.stopPropagation()}
-        onDoubleClick={e => e.stopPropagation()}
-        style={{
-          width: '100%', padding: '4px 7px', border: '1.5px solid var(--accent)',
-          borderRadius: 5, background: 'var(--surface)', color: 'var(--text)',
-          fontSize: 13, fontFamily: 'inherit', outline: 'none',
-          boxShadow: '0 0 0 3px color-mix(in oklch, var(--accent) 18%, transparent)',
-          ...textStyle,
-        }}
-      />
+      <div style={{ minWidth: 0, width: '100%' }}>
+        <input
+          ref={inputRef}
+          value={draft}
+          onChange={e => setDraft(e.target.value)}
+          onKeyDown={e => {
+            if (e.key === 'Enter') { e.preventDefault(); onCommit(draft.trim()); }
+            else if (e.key === 'Escape') { e.preventDefault(); onCancel(); }
+          }}
+          onBlur={() => onCommit(draft.trim())}
+          onClick={e => e.stopPropagation()}
+          onDoubleClick={e => e.stopPropagation()}
+          style={{
+            display: 'block', width: '100%', boxSizing: 'border-box',
+            padding: '4px 7px', border: '1.5px solid var(--accent)',
+            borderRadius: 5, background: 'var(--surface)', color: 'var(--text)',
+            fontSize: 13, fontFamily: 'inherit', outline: 'none',
+            ...textStyle,
+          }}
+        />
+      </div>
     );
   }
   return (
     <div
       onDoubleClick={e => { e.stopPropagation(); onStart(); }}
-      onMouseEnter={e => { e.currentTarget.querySelector('[data-pencil]').style.opacity = 0.5; }}
+      onMouseEnter={e => { e.currentTarget.querySelector('[data-pencil]').style.opacity = 0.6; }}
       onMouseLeave={e => { e.currentTarget.querySelector('[data-pencil]').style.opacity = 0; }}
       style={{
         display: 'flex', alignItems: 'center', gap: 6, minWidth: 0,
         whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-        cursor: 'text', borderRadius: 4, padding: '2px 4px', margin: '-2px -4px',
+        borderRadius: 4, padding: '2px 4px', margin: '-2px -4px',
         ...textStyle,
       }}
       title="Double-click to edit"
@@ -515,9 +522,24 @@ const EditableCell = ({ value, editing, onStart, onCommit, onCancel, placeholder
       <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
         {value || <span style={{ color: 'var(--text-3)' }}>{placeholder}</span>}
       </span>
-      <svg data-pencil width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0, transition: 'opacity 100ms', flexShrink: 0 }}>
-        <path d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
-      </svg>
+      <button
+        data-pencil
+        onClick={e => { e.stopPropagation(); onStart(); }}
+        onDoubleClick={e => e.stopPropagation()}
+        title="Edit"
+        style={{
+          opacity: 0, transition: 'opacity 100ms, background 100ms',
+          background: 'transparent', border: 'none', padding: 2, borderRadius: 4,
+          color: 'var(--text-3)', cursor: 'pointer', flexShrink: 0,
+          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+        }}
+        onMouseEnter={e => { e.currentTarget.style.opacity = 1; e.currentTarget.style.background = 'var(--surface-3)'; e.currentTarget.style.color = 'var(--text)'; }}
+        onMouseLeave={e => { e.currentTarget.style.opacity = 0.6; e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text-3)'; }}
+      >
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
+        </svg>
+      </button>
     </div>
   );
 };
@@ -549,12 +571,135 @@ const EditableSelect = ({ value, options, onCommit, onCancel }) => {
 };
 
 // ================= INTERVIEW LIST =================
+// Parse "Apr 22, 11:28 AM" → JS Date (assume current year). Falls back to 0 on parse fail.
+const parseInterviewDate = (s) => {
+  if (!s) return 0;
+  // Add a year so Date.parse can handle it.
+  const withYear = s.replace(/^(\w{3} \d{1,2}),/, `$1 ${new Date().getFullYear()},`);
+  const t = Date.parse(withYear);
+  return isNaN(t) ? 0 : t;
+};
+// Parse "1:05:30" or "0:42:08" → seconds.
+const parseDurationSec = (s) => {
+  if (!s) return 0;
+  const parts = s.split(':').map(n => parseInt(n, 10) || 0);
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  return 0;
+};
+// Parse "$450" or "—" → number (0 for em-dash / empty).
+const parseCostNum = (s) => {
+  if (!s || s === '—') return 0;
+  return parseInt(String(s).replace(/[^\d]/g, ''), 10) || 0;
+};
+
 const InterviewListA = ({ onOpen, selectedIds, setSelectedIds, density }) => {
-  const [sort, setSort] = useState('date');
-  const [filter, setFilter] = useState('all');
+  const { useState, useMemo, useRef, useEffect } = React;
+  const [sort, setSort] = useState({ key: 'date', dir: 'desc' });
+  const [filter, setFilter] = useState('all'); // quick filter chip
+  const [facets, setFacets] = useState({ type: [], segment: [], company: [], createdBy: [] });
   const [rows, setRows] = useState(INTERVIEW_LIST);
   const [editing, setEditing] = useState(null); // { id, field }
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [sortOpen, setSortOpen] = useState(false);
+  const [rowMenuId, setRowMenuId] = useState(null); // id of row whose ⋯ menu is open
+  const [shareEnabled, setShareEnabled] = useState({}); // {id: bool} — public link state per row
+  const [moveSubmenuOpen, setMoveSubmenuOpen] = useState(false);
+  const filterBtnRef = useRef(null);
+  const sortBtnRef = useRef(null);
   const rowH = density === 'compact' ? 40 : 48;
+
+  // Close popovers on outside click
+  useEffect(() => {
+    const onDown = (e) => {
+      if (filterOpen && filterBtnRef.current && !filterBtnRef.current.contains(e.target)) setFilterOpen(false);
+      if (sortOpen && sortBtnRef.current && !sortBtnRef.current.contains(e.target)) setSortOpen(false);
+      // Row menu closes on any click that isn't inside a row menu trigger or popover
+      if (rowMenuId && !e.target.closest('[data-row-menu]')) {
+        setRowMenuId(null);
+        setMoveSubmenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [filterOpen, sortOpen, rowMenuId]);
+
+  // Row-menu actions
+  const handleToggleShare = (id) => {
+    setShareEnabled(prev => ({ ...prev, [id]: !prev[id] }));
+  };
+  const handleCopyLink = (id) => {
+    if (!shareEnabled[id]) return;
+    const url = `${window.location.origin}/interview/${id}`;
+    if (navigator.clipboard) navigator.clipboard.writeText(url);
+    setRowMenuId(null);
+  };
+  const handleMoveProject = (id, project) => {
+    // Stub — would update row's project assignment.
+    console.log('Move', id, 'to', project);
+    setRowMenuId(null);
+    setMoveSubmenuOpen(false);
+  };
+  const handleDelete = (id) => {
+    setRows(prev => prev.filter(r => r.id !== id));
+    setRowMenuId(null);
+  };
+
+  // Unique values for facet options
+  const uniq = (key) => Array.from(new Set(INTERVIEW_LIST.map(r => r[key]).filter(Boolean))).sort();
+  const facetOptions = useMemo(() => ({
+    type: uniq('type'),
+    segment: uniq('segment'),
+    company: uniq('company'),
+    createdBy: uniq('createdBy'),
+  }), []);
+
+  const toggleFacet = (key, value) => {
+    setFacets(prev => {
+      const has = prev[key].includes(value);
+      return { ...prev, [key]: has ? prev[key].filter(v => v !== value) : [...prev[key], value] };
+    });
+  };
+  const clearFacets = () => setFacets({ type: [], segment: [], company: [], createdBy: [] });
+  const activeFacetCount = Object.values(facets).reduce((n, arr) => n + arr.length, 0);
+
+  // Apply quick-filter chip + facet filters
+  const filteredRows = useMemo(() => {
+    let out = rows;
+    if (filter === 'internal') out = out.filter(r => r.network === 'Internal');
+    else if (filter === 'external') out = out.filter(r => r.network === 'External');
+    else if (filter === 'recent') {
+      const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      out = out.filter(r => parseInterviewDate(r.date) >= cutoff);
+    }
+    Object.entries(facets).forEach(([key, vals]) => {
+      if (vals.length > 0) out = out.filter(r => vals.includes(r[key]));
+    });
+    return out;
+  }, [rows, filter, facets]);
+
+  // Apply sort
+  const sortedRows = useMemo(() => {
+    const out = [...filteredRows];
+    const { key, dir } = sort;
+    const mult = dir === 'asc' ? 1 : -1;
+    out.sort((a, b) => {
+      let av, bv;
+      if (key === 'date') { av = parseInterviewDate(a.date); bv = parseInterviewDate(b.date); }
+      else if (key === 'duration') { av = parseDurationSec(a.duration); bv = parseDurationSec(b.duration); }
+      else if (key === 'cost') { av = parseCostNum(a.cost); bv = parseCostNum(b.cost); }
+      else { av = String(a[key] || '').toLowerCase(); bv = String(b[key] || '').toLowerCase(); }
+      if (av < bv) return -1 * mult;
+      if (av > bv) return 1 * mult;
+      return 0;
+    });
+    return out;
+  }, [filteredRows, sort]);
+
+  const sortLabels = { date: 'Date', name: 'Name', type: 'Type', company: 'Company', cost: 'Cost', duration: 'Duration', createdBy: 'Created By' };
+  const headerSort = (key) => {
+    setSort(prev => prev.key === key ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'desc' });
+  };
 
   const updateField = (id, field, value) => {
     setRows(prev => prev.map(r => r.id === id ? { ...r, [field]: value } : r));
@@ -569,10 +714,19 @@ const InterviewListA = ({ onOpen, selectedIds, setSelectedIds, density }) => {
     setSelectedIds(s);
   };
   const toggleAll = () => {
-    if (selectedIds.size === rows.length) setSelectedIds(new Set());
-    else setSelectedIds(new Set(rows.map(i => i.id)));
+    const visibleIds = sortedRows.map(i => i.id);
+    const allVisibleSelected = visibleIds.every(id => selectedIds.has(id));
+    if (allVisibleSelected) {
+      const s = new Set(selectedIds);
+      visibleIds.forEach(id => s.delete(id));
+      setSelectedIds(s);
+    } else {
+      const s = new Set(selectedIds);
+      visibleIds.forEach(id => s.add(id));
+      setSelectedIds(s);
+    }
   };
-  const allSelected = selectedIds.size === rows.length;
+  const allSelected = sortedRows.length > 0 && sortedRows.every(r => selectedIds.has(r.id));
   return (
     <main style={{ flex: 1, overflow: 'auto', padding: '24px 32px' }}>
       {/* Page header */}
@@ -585,28 +739,127 @@ const InterviewListA = ({ onOpen, selectedIds, setSelectedIds, density }) => {
         </div>
       </div>
       <div style={{ fontSize: 13, color: 'var(--text-3)', marginBottom: 18 }}>
-        {rows.length} interviews · {selectedIds.size > 0 ? `${selectedIds.size} selected` : 'Tap a row to open · Double-click a cell to edit'}
+        {sortedRows.length === rows.length
+          ? <>{rows.length} interviews</>
+          : <>{sortedRows.length} of {rows.length} interviews</>}
+        {' · '}
+        {selectedIds.size > 0 ? `${selectedIds.size} selected` : 'Tap a row to open · Double-click a cell to edit'}
       </div>
 
       {/* Filter bar */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 14 }}>
-        {[
-          ['all', 'All', rows.length],
-          ['internal', 'Internal', rows.filter(i => i.network === 'Internal').length],
-          ['external', 'External', rows.filter(i => i.network === 'External').length],
-          ['recent', 'Last 7 days', 4],
-        ].map(([k, lbl, n]) => (
-          <button key={k} onClick={() => setFilter(k)} style={{
-            padding: '5px 11px', borderRadius: 7, fontSize: 12, fontWeight: 500,
-            background: filter === k ? 'var(--surface-3)' : 'transparent',
-            color: filter === k ? 'var(--text)' : 'var(--text-2)',
-            border: '1px solid ' + (filter === k ? 'var(--border-strong)' : 'transparent'),
-            cursor: 'pointer', fontFamily: 'inherit',
-          }}>{lbl} <span style={{ color: 'var(--text-3)', marginLeft: 4 }}>{n}</span></button>
-        ))}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 14, position: 'relative' }}>
+        {(() => {
+          const recentCount = rows.filter(r => parseInterviewDate(r.date) >= Date.now() - 7 * 24 * 60 * 60 * 1000).length;
+          const chips = [
+            ['all', 'All', rows.length],
+            ['internal', 'Internal', rows.filter(i => i.network === 'Internal').length],
+            ['external', 'External', rows.filter(i => i.network === 'External').length],
+            ['recent', 'Last 7 days', recentCount],
+          ];
+          return chips.map(([k, lbl, n]) => (
+            <button key={k} onClick={() => setFilter(k)} style={{
+              padding: '5px 11px', borderRadius: 7, fontSize: 12, fontWeight: 500,
+              background: filter === k ? 'var(--surface-3)' : 'transparent',
+              color: filter === k ? 'var(--text)' : 'var(--text-2)',
+              border: '1px solid ' + (filter === k ? 'var(--border-strong)' : 'transparent'),
+              cursor: 'pointer', fontFamily: 'inherit',
+            }}>{lbl} <span style={{ color: 'var(--text-3)', marginLeft: 4 }}>{n}</span></button>
+          ));
+        })()}
         <div style={{ flex: 1 }}/>
-        <Btn size="sm" variant="ghost" icon="filter">Filter</Btn>
-        <Btn size="sm" variant="ghost" icon="sort">Sort: Date</Btn>
+
+        {/* Filter popover */}
+        <div ref={filterBtnRef} style={{ position: 'relative' }}>
+          <Btn size="sm" variant="ghost" icon="filter" active={filterOpen || activeFacetCount > 0} onClick={() => { setFilterOpen(v => !v); setSortOpen(false); }}>
+            Filter{activeFacetCount > 0 && <span style={{ marginLeft: 4, padding: '1px 6px', borderRadius: 999, background: 'var(--accent)', color: '#fff', fontSize: 10.5, fontWeight: 600 }}>{activeFacetCount}</span>}
+          </Btn>
+          {filterOpen && (
+            <div style={{
+              position: 'absolute', right: 0, top: 'calc(100% + 6px)', zIndex: 20,
+              width: 280, maxHeight: 480, overflow: 'auto',
+              background: 'var(--surface)', border: '1px solid var(--border-strong)',
+              borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,0.25)',
+              padding: 10,
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 6px 8px' }}>
+                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>Filter by</span>
+                <button onClick={clearFacets} disabled={activeFacetCount === 0} style={{
+                  background: 'transparent', border: 'none', color: activeFacetCount > 0 ? 'var(--accent)' : 'var(--text-3)',
+                  fontSize: 11.5, fontFamily: 'inherit', cursor: activeFacetCount > 0 ? 'pointer' : 'default', padding: 0,
+                }}>Clear all</button>
+              </div>
+              {[
+                ['type', 'Type'],
+                ['segment', 'Segment'],
+                ['company', 'Company'],
+                ['createdBy', 'Created by'],
+              ].map(([key, label]) => (
+                <div key={key} style={{ marginBottom: 10 }}>
+                  <div style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: 0.4, padding: '6px 6px 4px' }}>{label}</div>
+                  {facetOptions[key].map(opt => {
+                    const checked = facets[key].includes(opt);
+                    return (
+                      <label key={opt} style={{
+                        display: 'flex', alignItems: 'center', gap: 8, padding: '5px 6px', borderRadius: 6,
+                        cursor: 'pointer', fontSize: 12.5, color: 'var(--text)',
+                      }}
+                      onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-2)'}
+                      onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                        <input type="checkbox" checked={checked} onChange={() => toggleFacet(key, opt)} style={{ accentColor: 'var(--accent)' }}/>
+                        <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{opt}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Sort popover */}
+        <div ref={sortBtnRef} style={{ position: 'relative' }}>
+          <Btn size="sm" variant="ghost" icon="sort" active={sortOpen} onClick={() => { setSortOpen(v => !v); setFilterOpen(false); }}>
+            Sort: {sortLabels[sort.key]} {sort.dir === 'asc' ? '↑' : '↓'}
+          </Btn>
+          {sortOpen && (
+            <div style={{
+              position: 'absolute', right: 0, top: 'calc(100% + 6px)', zIndex: 20,
+              width: 220, background: 'var(--surface)', border: '1px solid var(--border-strong)',
+              borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,0.25)',
+              padding: 6,
+            }}>
+              <div style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: 0.4, padding: '8px 8px 6px' }}>Sort by</div>
+              {Object.entries(sortLabels).map(([k, lbl]) => (
+                <button key={k} onClick={() => setSort(prev => ({ key: k, dir: prev.key === k ? prev.dir : 'desc' }))} style={{
+                  display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '6px 8px', borderRadius: 6,
+                  background: sort.key === k ? 'color-mix(in oklch, var(--accent) 12%, transparent)' : 'transparent',
+                  color: sort.key === k ? 'var(--accent)' : 'var(--text)',
+                  border: 'none', fontFamily: 'inherit', fontSize: 12.5, cursor: 'pointer', textAlign: 'left',
+                }}
+                onMouseEnter={e => { if (sort.key !== k) e.currentTarget.style.background = 'var(--surface-2)'; }}
+                onMouseLeave={e => { if (sort.key !== k) e.currentTarget.style.background = 'transparent'; }}>
+                  <span style={{ flex: 1 }}>{lbl}</span>
+                  {sort.key === k && <Icon name="check" size={13}/>}
+                </button>
+              ))}
+              <div style={{ height: 1, background: 'var(--border)', margin: '6px 4px' }}/>
+              <div style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: 0.4, padding: '4px 8px 6px' }}>Direction</div>
+              {[['desc', 'Descending'], ['asc', 'Ascending']].map(([d, lbl]) => (
+                <button key={d} onClick={() => setSort(prev => ({ ...prev, dir: d }))} style={{
+                  display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '6px 8px', borderRadius: 6,
+                  background: sort.dir === d ? 'color-mix(in oklch, var(--accent) 12%, transparent)' : 'transparent',
+                  color: sort.dir === d ? 'var(--accent)' : 'var(--text)',
+                  border: 'none', fontFamily: 'inherit', fontSize: 12.5, cursor: 'pointer', textAlign: 'left',
+                }}
+                onMouseEnter={e => { if (sort.dir !== d) e.currentTarget.style.background = 'var(--surface-2)'; }}
+                onMouseLeave={e => { if (sort.dir !== d) e.currentTarget.style.background = 'transparent'; }}>
+                  <span style={{ flex: 1 }}>{lbl} {d === 'desc' ? '↓' : '↑'}</span>
+                  {sort.dir === d && <Icon name="check" size={13}/>}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Table */}
@@ -627,18 +880,37 @@ const InterviewListA = ({ onOpen, selectedIds, setSelectedIds, density }) => {
           position: 'sticky', top: 0, zIndex: 1,
         }}>
           <div><input type="checkbox" checked={allSelected} onChange={toggleAll} style={{ accentColor: 'var(--accent)' }}/></div>
-          <div>Name</div>
-          <div>Type</div>
-          <div>Segment</div>
-          <div>Job Title</div>
-          <div>Company</div>
-          <div>Network</div>
-          <div>Cost</div>
-          <div>Created By</div>
-          <div>Date</div>
+          {[
+            ['name', 'Name'],
+            ['type', 'Type'],
+            ['segment', 'Segment'],
+            ['jobTitle', 'Job Title'],
+            ['company', 'Company'],
+            ['network', 'Network'],
+            ['cost', 'Cost'],
+            ['createdBy', 'Created By'],
+            ['date', 'Date'],
+          ].map(([k, lbl]) => (
+            <div key={k} onClick={() => headerSort(k)} style={{
+              cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4,
+              userSelect: 'none', color: sort.key === k ? 'var(--text-2)' : 'var(--text-3)',
+            }}
+            onMouseEnter={e => e.currentTarget.style.color = 'var(--text)'}
+            onMouseLeave={e => e.currentTarget.style.color = sort.key === k ? 'var(--text-2)' : 'var(--text-3)'}>
+              <span>{lbl}</span>
+              {sort.key === k && <span style={{ fontSize: 10 }}>{sort.dir === 'asc' ? '↑' : '↓'}</span>}
+            </div>
+          ))}
           <div></div>
         </div>
-        {rows.map((it, i) => {
+        {sortedRows.length === 0 && (
+          <div style={{ padding: '60px 24px', textAlign: 'center', color: 'var(--text-3)' }}>
+            <div style={{ fontSize: 13.5, color: 'var(--text-2)', marginBottom: 6 }}>No interviews match your filters</div>
+            <div style={{ fontSize: 12.5, marginBottom: 14 }}>Try adjusting filters or clearing them.</div>
+            <Btn size="sm" variant="subtle" onClick={() => { setFilter('all'); clearFacets(); }}>Clear filters</Btn>
+          </div>
+        )}
+        {sortedRows.map((it, i) => {
           const sel = selectedIds.has(it.id);
           return (
             <div key={it.id}
@@ -656,7 +928,7 @@ const InterviewListA = ({ onOpen, selectedIds, setSelectedIds, density }) => {
                 display: 'grid',
                 gridTemplateColumns: '36px minmax(260px, 2.2fr) 78px 108px 108px 108px 84px 76px 120px 140px 30px',
                 padding: '0 14px', height: rowH, alignItems: 'center',
-                borderBottom: i < rows.length - 1 ? '1px solid var(--border)' : 'none',
+                borderBottom: i < sortedRows.length - 1 ? '1px solid var(--border)' : 'none',
                 background: sel ? 'color-mix(in oklch, var(--accent) 8%, transparent)' : 'transparent',
                 cursor: 'pointer', fontSize: 13,
                 transition: 'background 80ms ease',
@@ -700,7 +972,31 @@ const InterviewListA = ({ onOpen, selectedIds, setSelectedIds, density }) => {
                       onCommit={(v) => { updateField(it.id, 'type', v); stopEdit(); }}
                       onCancel={stopEdit}
                     />
-                  : <div style={{ cursor: 'text' }}><Chip tone="blue">{it.type}</Chip></div>}
+                  : <div
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                      onMouseEnter={e => { const c = e.currentTarget.querySelector('[data-chip-edit]'); if (c) c.style.opacity = 0.6; }}
+                      onMouseLeave={e => { const c = e.currentTarget.querySelector('[data-chip-edit]'); if (c) c.style.opacity = 0; }}
+                    >
+                      <Chip tone="blue">{it.type}</Chip>
+                      <button
+                        data-chip-edit
+                        onClick={e => { e.stopPropagation(); startEdit(it.id, 'type'); }}
+                        onDoubleClick={e => e.stopPropagation()}
+                        title="Edit"
+                        style={{
+                          opacity: 0, transition: 'opacity 100ms, background 100ms',
+                          background: 'transparent', border: 'none', padding: 2, borderRadius: 4,
+                          color: 'var(--text-3)', cursor: 'pointer', flexShrink: 0,
+                          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                        }}
+                        onMouseEnter={e => { e.currentTarget.style.opacity = 1; e.currentTarget.style.background = 'var(--surface-3)'; e.currentTarget.style.color = 'var(--text)'; }}
+                        onMouseLeave={e => { e.currentTarget.style.opacity = 0.6; e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text-3)'; }}
+                      >
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
+                        </svg>
+                      </button>
+                    </div>}
               </div>
               <EditableCell
                 value={it.segment}
@@ -737,7 +1033,31 @@ const InterviewListA = ({ onOpen, selectedIds, setSelectedIds, density }) => {
                       onCommit={(v) => { updateField(it.id, 'network', v); stopEdit(); }}
                       onCancel={stopEdit}
                     />
-                  : <span style={{ fontSize: 12, color: it.network === 'Internal' ? 'var(--text-2)' : 'var(--accent)', cursor: 'text' }}>{it.network || '—'}</span>}
+                  : <div
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                      onMouseEnter={e => { const c = e.currentTarget.querySelector('[data-chip-edit]'); if (c) c.style.opacity = 0.6; }}
+                      onMouseLeave={e => { const c = e.currentTarget.querySelector('[data-chip-edit]'); if (c) c.style.opacity = 0; }}
+                    >
+                      <span style={{ fontSize: 12, color: it.network === 'Internal' ? 'var(--text-2)' : 'var(--accent)' }}>{it.network || '—'}</span>
+                      <button
+                        data-chip-edit
+                        onClick={e => { e.stopPropagation(); startEdit(it.id, 'network'); }}
+                        onDoubleClick={e => e.stopPropagation()}
+                        title="Edit"
+                        style={{
+                          opacity: 0, transition: 'opacity 100ms, background 100ms',
+                          background: 'transparent', border: 'none', padding: 2, borderRadius: 4,
+                          color: 'var(--text-3)', cursor: 'pointer', flexShrink: 0,
+                          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                        }}
+                        onMouseEnter={e => { e.currentTarget.style.opacity = 1; e.currentTarget.style.background = 'var(--surface-3)'; e.currentTarget.style.color = 'var(--text)'; }}
+                        onMouseLeave={e => { e.currentTarget.style.opacity = 0.6; e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text-3)'; }}
+                      >
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
+                        </svg>
+                      </button>
+                    </div>}
               </div>
               <EditableCell
                 value={it.cost}
@@ -750,7 +1070,34 @@ const InterviewListA = ({ onOpen, selectedIds, setSelectedIds, density }) => {
               />
               <div style={{ color: 'var(--text-2)' }}>{it.createdBy}</div>
               <div style={{ color: 'var(--text-3)', fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>{it.date}</div>
-              <div style={{ color: 'var(--text-3)' }} onClick={e => e.stopPropagation()}><Icon name="more" size={16}/></div>
+              <div style={{ color: 'var(--text-3)', position: 'relative' }} data-row-menu onClick={e => e.stopPropagation()}>
+                <button
+                  onClick={() => { setRowMenuId(rowMenuId === it.id ? null : it.id); setMoveSubmenuOpen(false); }}
+                  style={{
+                    width: 26, height: 26, borderRadius: 6, border: 'none',
+                    background: rowMenuId === it.id ? 'var(--surface-3)' : 'transparent',
+                    color: 'var(--text-3)', cursor: 'pointer',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  }}
+                  onMouseEnter={e => { if (rowMenuId !== it.id) e.currentTarget.style.background = 'var(--surface-2)'; }}
+                  onMouseLeave={e => { if (rowMenuId !== it.id) e.currentTarget.style.background = 'transparent'; }}
+                  title="More actions"
+                >
+                  <Icon name="more" size={16}/>
+                </button>
+                {rowMenuId === it.id && (
+                  <RowActionMenu
+                    interview={it}
+                    shareOn={!!shareEnabled[it.id]}
+                    moveSubmenuOpen={moveSubmenuOpen}
+                    setMoveSubmenuOpen={setMoveSubmenuOpen}
+                    onToggleShare={() => handleToggleShare(it.id)}
+                    onCopyLink={() => handleCopyLink(it.id)}
+                    onMoveProject={(p) => handleMoveProject(it.id, p)}
+                    onDelete={() => handleDelete(it.id)}
+                  />
+                )}
+              </div>
             </div>
           );
         })}
@@ -769,7 +1116,127 @@ const InterviewListA = ({ onOpen, selectedIds, setSelectedIds, density }) => {
   );
 };
 
-Object.assign(window, { AppA, SidebarA, TopbarA, InterviewListA, themeA });
+// ================= ROW ACTION MENU =================
+// The ⋯ menu on each interview row. 4 actions:
+//   • Edit details
+//   • Public link (toggle) + Copy link (disabled when sharing off)
+//   • Move to project (submenu)
+//   • Delete (danger)
+const PROJECTS_FOR_MOVE = [
+  { id: 'default', name: 'Default' },
+  { id: 'samsung-sra', name: '삼성SRA 자산 전략' },
+  { id: 'mongol-pos', name: '몽골 POS 진출' },
+  { id: 'logistics', name: '콜드체인 운영' },
+  { id: 'retail-dx', name: '리테일 DX' },
+];
+
+const RowActionMenu = ({ interview, shareOn, moveSubmenuOpen, setMoveSubmenuOpen, onToggleShare, onCopyLink, onMoveProject, onDelete }) => {
+  const item = (label, icon, onClick, opts = {}) => (
+    <button
+      onClick={(e) => { e.stopPropagation(); onClick(); }}
+      disabled={opts.disabled}
+      style={{
+        display: 'flex', alignItems: 'center', gap: 10, width: '100%',
+        padding: '7px 10px', borderRadius: 6, border: 'none',
+        background: 'transparent', color: opts.danger ? 'var(--danger)' : opts.disabled ? 'var(--text-3)' : 'var(--text)',
+        fontFamily: 'inherit', fontSize: 12.5, cursor: opts.disabled ? 'default' : 'pointer',
+        textAlign: 'left', opacity: opts.disabled ? 0.55 : 1,
+      }}
+      onMouseEnter={e => { if (!opts.disabled) e.currentTarget.style.background = opts.danger ? 'color-mix(in oklch, var(--danger) 12%, transparent)' : 'var(--surface-2)'; }}
+      onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+    >
+      <Icon name={icon} size={13.5} stroke={1.6}/>
+      <span style={{ flex: 1 }}>{label}</span>
+      {opts.right}
+    </button>
+  );
+
+  return (
+    <div data-row-menu style={{
+      position: 'absolute', right: 0, top: 'calc(100% + 4px)', zIndex: 30,
+      width: 240, background: 'var(--surface)', border: '1px solid var(--border-strong)',
+      borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,0.28)',
+      padding: 4, fontFamily: 'inherit',
+    }}>
+      {/* Public link toggle */}
+      <button
+        onClick={(e) => { e.stopPropagation(); onToggleShare(); }}
+        style={{
+          display: 'flex', alignItems: 'center', gap: 10, width: '100%',
+          padding: '7px 10px', borderRadius: 6, border: 'none', background: 'transparent',
+          color: 'var(--text)', fontFamily: 'inherit', fontSize: 12.5, cursor: 'pointer', textAlign: 'left',
+        }}
+        onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-2)'}
+        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+      >
+        <Icon name={shareOn ? 'share' : 'lock'} size={13.5} stroke={1.6}/>
+        <span style={{ flex: 1 }}>Public link</span>
+        <span style={{
+          width: 26, height: 14, borderRadius: 7, position: 'relative',
+          background: shareOn ? 'var(--accent)' : 'var(--surface-3)',
+          border: '1px solid ' + (shareOn ? 'var(--accent)' : 'var(--border-strong)'),
+          transition: 'background 120ms',
+        }}>
+          <span style={{
+            position: 'absolute', top: 1, left: shareOn ? 13 : 1,
+            width: 10, height: 10, borderRadius: 5, background: '#fff',
+            transition: 'left 120ms',
+          }}/>
+        </span>
+      </button>
+      {item('Copy link', 'copy', onCopyLink, { disabled: !shareOn })}
+
+      <div style={{ height: 1, background: 'var(--border)', margin: '4px 6px' }}/>
+
+      {/* Move to project — submenu */}
+      <div style={{ position: 'relative' }}>
+        <button
+          onClick={(e) => { e.stopPropagation(); setMoveSubmenuOpen(!moveSubmenuOpen); }}
+          style={{
+            display: 'flex', alignItems: 'center', gap: 10, width: '100%',
+            padding: '7px 10px', borderRadius: 6, border: 'none',
+            background: moveSubmenuOpen ? 'var(--surface-2)' : 'transparent',
+            color: 'var(--text)', fontFamily: 'inherit', fontSize: 12.5, cursor: 'pointer', textAlign: 'left',
+          }}
+          onMouseEnter={e => { if (!moveSubmenuOpen) e.currentTarget.style.background = 'var(--surface-2)'; }}
+          onMouseLeave={e => { if (!moveSubmenuOpen) e.currentTarget.style.background = 'transparent'; }}
+        >
+          <Icon name="folder" size={13.5} stroke={1.6}/>
+          <span style={{ flex: 1 }}>Move to project</span>
+          <Icon name="chevron-right" size={11}/>
+        </button>
+        {moveSubmenuOpen && (
+          <div style={{
+            position: 'absolute', right: 'calc(100% + 4px)', top: -4,
+            width: 220, background: 'var(--surface)', border: '1px solid var(--border-strong)',
+            borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,0.28)', padding: 4,
+            maxHeight: 280, overflow: 'auto',
+          }}>
+            <div style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: 0.4, padding: '8px 10px 6px' }}>Move to</div>
+            {PROJECTS_FOR_MOVE.map(p => (
+              <button key={p.id} onClick={(e) => { e.stopPropagation(); onMoveProject(p); }} style={{
+                display: 'flex', alignItems: 'center', gap: 10, width: '100%',
+                padding: '7px 10px', borderRadius: 6, border: 'none', background: 'transparent',
+                color: 'var(--text)', fontFamily: 'inherit', fontSize: 12.5, cursor: 'pointer', textAlign: 'left',
+              }}
+              onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-2)'}
+              onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                <Icon name="tag" size={12.5} stroke={1.6}/>
+                <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div style={{ height: 1, background: 'var(--border)', margin: '4px 6px' }}/>
+
+      {item('Delete', 'trash', onDelete, { danger: true })}
+    </div>
+  );
+};
+
+Object.assign(window, { AppA, SidebarA, TopbarA, InterviewListA, themeA, RowActionMenu });
 
 // ===== variation-a-detail.jsx =====
 
@@ -894,8 +1361,8 @@ const InterviewDetailA = ({ onBack, itemId, source = 'audio' }) => {
 
       {/* Split panes */}
       <div style={{ flex: 1, display: 'grid', gridTemplateColumns: 'minmax(0, 1.15fr) minmax(380px, 1fr)', minHeight: 0, minWidth: 0 }}>
-        {/* Left: Q&A Script */}
-        <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0, borderRight: '1px solid var(--border)' }}>
+        {/* Left: Q&A Script — slight elevation lift for long-form reading */}
+        <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0, borderRight: '1px solid var(--border)', background: 'var(--surface)' }}>
           {/* Tabs */}
           <div style={{
             display: 'flex', alignItems: 'center', padding: '0 24px',
@@ -940,8 +1407,8 @@ const InterviewDetailA = ({ onBack, itemId, source = 'audio' }) => {
           </div>
         </div>
 
-        {/* Right: Transcript */}
-        <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0 }}>
+        {/* Right: Transcript — same reading surface as notes for parity */}
+        <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0, background: 'var(--surface)' }}>
           <div style={{ padding: '0 14px 0 18px', height: 46, display: 'flex', alignItems: 'center', borderBottom: '1px solid var(--border)', justifyContent: 'space-between', gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
               <span style={{ fontSize: 13, fontWeight: 550, whiteSpace: 'nowrap' }}>Transcript</span>
@@ -1177,7 +1644,7 @@ const SummaryA = ({ items }) => (
 );
 
 const FullNoteA = ({ sections }) => (
-  <div style={{ fontSize: 14.5, lineHeight: 1.75, color: 'var(--text-2)', maxWidth: 720 }}>
+  <div style={{ fontSize: 14.5, lineHeight: 1.75, color: 'var(--text)', maxWidth: 720 }}>
     <p style={{ marginTop: 0 }}>
       본 인터뷰는 자산운영본부장과의 논의를 통해, 현재 <b style={{ color: 'var(--text)' }}>본진(삼성동 OPCC)의 장기 불확실성</b>을 전제로 자산 포트폴리오의 방향을 점검하기 위해 진행되었다. 본부장은 호텔업의 단기 수익률 한계를 인정하면서, 지가 및 자산 가치 상승에 기반한 캐피털 게인 중심의 장기 관점을 제시하였다.
     </p>
@@ -1393,7 +1860,7 @@ Object.assign(window, { InterviewDetailA, AudioPlayerA, TextSourceBarA, QAScript
 const { useState, useEffect } = React;
 
 const TWEAKS_DEFAULTS = /*EDITMODE-BEGIN*/{
-  "globalTheme": "light",
+  "globalTheme": "dark",
   "accent": "violet",
   "density": "comfortable"
 }/*EDITMODE-END*/;
