@@ -26,6 +26,9 @@ const Icon = ({ name, size = 16, stroke = 1.6, className = '', style = {} }) => 
     case 'chevron-left': return <svg {...props}><path d="m15 6-6 6 6 6"/></svg>;
     case 'chevron-down': return <svg {...props}><path d="m6 9 6 6 6-6"/></svg>;
     case 'chevron-up': return <svg {...props}><path d="m6 15 6-6 6 6"/></svg>;
+    case 'folder': return <svg {...props}><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>;
+    case 'arrow-right': return <svg {...props}><path d="M5 12h14M13 6l6 6-6 6"/></svg>;
+    case 'info': return <svg {...props}><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>;
     case 'play': return <svg {...props} fill="currentColor" stroke="none"><path d="M8 5v14l11-7z"/></svg>;
     case 'pause': return <svg {...props} fill="currentColor" stroke="none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>;
     case 'skip-back': return <svg {...props} fill="currentColor" stroke="none"><path d="M6 5v14h2V5zM20 5 9 12l11 7z"/></svg>;
@@ -159,4 +162,27 @@ const useAudioPlayer = (totalSec = 3930) => {
   return { playing, setPlaying, t, setT, speed, setSpeed, total: totalSec };
 };
 
-Object.assign(window, { Icon, PlatoonMark, Btn, Chip, fmtTime, parseTs, useAudioPlayer });
+// ============ AVATAR ============
+// Deterministic hue from a string — same name => same hue, every render.
+// Lightness/chroma are fixed so palette stays cohesive.
+const hashHue = (str = '') => {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+  return Math.abs(h) % 360;
+};
+const Avatar = ({ name = '?', initials, size = 26, ring = 'var(--surface)', style = {} }) => {
+  const text = (initials || name.slice(0, 2)).toUpperCase();
+  const hue = hashHue(name);
+  return (
+    <div title={name} style={{
+      width: size, height: size, borderRadius: size / 2,
+      background: `linear-gradient(135deg, oklch(62% 0.14 ${hue}), oklch(54% 0.16 ${(hue + 28) % 360}))`,
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      color: '#fff', fontSize: Math.max(9, size * 0.42), fontWeight: 600,
+      letterSpacing: -0.2, border: `2px solid ${ring}`, boxSizing: 'border-box',
+      flexShrink: 0, ...style,
+    }}>{text}</div>
+  );
+};
+
+Object.assign(window, { Icon, PlatoonMark, Btn, Chip, fmtTime, parseTs, useAudioPlayer, hashHue, Avatar });

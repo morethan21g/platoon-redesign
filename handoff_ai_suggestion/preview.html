@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Speaker AI Suggestion — V2a Preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" rel="stylesheet">
+<style>
+  :root {
+    --bg: oklch(16% 0.008 260);
+    --surface: oklch(19% 0.01 260);
+    --surface-2: oklch(22% 0.01 260);
+    --border: oklch(26% 0.01 260);
+    --border-strong: oklch(34% 0.012 260);
+    --text: oklch(95% 0.005 260);
+    --text-2: oklch(72% 0.008 260);
+    --text-3: oklch(55% 0.01 260);
+    --accent-2: oklch(72% 0.13 280);
+    --client-1: oklch(68% 0.16 25);
+    --client-2: oklch(70% 0.15 45);
+    --client-3: oklch(72% 0.14 65);
+    --consultant-1: oklch(70% 0.13 200);
+    --consultant-2: oklch(70% 0.13 230);
+    --consultant-3: oklch(70% 0.13 270);
+  }
+  html, body { margin: 0; padding: 0; min-height: 100%; background: var(--bg); color: var(--text);
+    font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    letter-spacing: -0.1px;
+  }
+  * { box-sizing: border-box; }
+  button { font-family: inherit; }
+  @keyframes sparklePulse {
+    0%, 100% { opacity: 0.85; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.08); }
+  }
+  .speaker-chip__sparkle { animation: sparklePulse 2.4s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .speaker-chip__sparkle { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" data-presets="env,react">
+const { useState, useRef, useEffect } = React;
+
+const Icon = ({ name, size = 14, stroke = 1.6, style = {} }) => {
+  const p = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: stroke, strokeLinecap: 'round', strokeLinejoin: 'round', style };
+  switch (name) {
+    case 'sparkle-mini': return <svg {...p}><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/></svg>;
+    case 'check': return <svg {...p}><path d="m5 12 5 5L20 7"/></svg>;
+    case 'x': return <svg {...p}><path d="M6 6l12 12M18 6 6 18"/></svg>;
+    case 'edit': return <svg {...p}><path d="M16 3 21 8 8 21H3v-5z"/></svg>;
+    case 'users': return <svg {...p}><circle cx="9" cy="8" r="3.2"/><path d="M2.5 19c.6-3.2 3.3-5 6.5-5s5.9 1.8 6.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15 14.5c3 .3 5.2 1.8 5.5 4.5"/></svg>;
+    case 'more': return <svg {...p}><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>;
+    case 'link': return <svg {...p}><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 1 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 1 0 7 7l1-1"/></svg>;
+    case 'filter': return <svg {...p}><path d="M3 5h18l-7 9v5l-4 2v-7z"/></svg>;
+    case 'undo': return <svg {...p}><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10H9"/></svg>;
+    default: return null;
+  }
+};
+
+const MenuItem = ({ icon, children, onClick, danger }) => {
+  const [h, setH] = useState(false);
+  return (
+    <button onClick={onClick} onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
+      style={{
+        display: 'flex', alignItems: 'center', gap: 8, width: '100%',
+        padding: '6px 9px', border: 'none', borderRadius: 6,
+        background: h ? 'var(--surface-2)' : 'transparent',
+        color: danger ? 'var(--danger)' : 'var(--text)',
+        cursor: 'pointer', fontFamily: 'inherit', fontSize: 12.5, textAlign: 'left',
+      }}>
+      {icon && <Icon name={icon} size={13} style={{ color: 'var(--text-3)' }}/>}
+      <span style={{ flex: 1 }}>{children}</span>
+    </button>
+  );
+};
+
+const initialSpeakers = [
+  { id: 'cl1', label: 'Client 1', originalLabel: 'Client 1', role: 'client', color: 'var(--client-1)', suggestion: '한화토탈 에저스 김병국' },
+  { id: 'cl2', label: 'Client 2', originalLabel: 'Client 2', role: 'client', color: 'var(--client-2)', suggestion: '한화토탈 에저스 이상훈' },
+  { id: 'cl3', label: 'Client 3', originalLabel: 'Client 3', role: 'client', color: 'var(--client-3)', suggestion: '한화토탈 에저스 박민재' },
+  { id: 'co1', label: 'Consultant 1', originalLabel: 'Consultant 1', role: 'consultant', color: 'var(--consultant-1)' },
+  { id: 'co2', label: 'Consultant 2', originalLabel: 'Consultant 2', role: 'consultant', color: 'var(--consultant-2)' },
+  { id: 'co3', label: 'Consultant 3', originalLabel: 'Consultant 3', role: 'consultant', color: 'var(--consultant-3)' },
+];
+
+const SpeakerChip = ({ speaker, menuOpen, setMenuOpen, accept, dismiss, revert }) => {
+  const [hover, setHover] = useState(false);
+  const menuRef = useRef(null);
+  const hasPending = !!speaker.suggestion && !speaker.suggestionAccepted && !speaker.suggestionDismissed;
+  const isAccepted = !!speaker.suggestion && speaker.suggestionAccepted;
+  useEffect(() => {
+    if (!menuOpen) return;
+    const h = (e) => { if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false); };
+    setTimeout(() => document.addEventListener('mousedown', h), 0);
+    return () => document.removeEventListener('mousedown', h);
+  }, [menuOpen]);
+  return (
+    <div style={{ position: 'relative', display: 'inline-flex' }}
+      onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+      <button
+        style={{
+          display: 'inline-flex', alignItems: 'center', gap: 6,
+          height: 24, padding: '0 9px', paddingRight: hover ? 26 : 9,
+          fontSize: 11.5, fontWeight: 550, letterSpacing: 0.1,
+          background: menuOpen
+            ? `color-mix(in oklch, ${speaker.color} 22%, transparent)`
+            : `color-mix(in oklch, ${speaker.color} 14%, transparent)`,
+          color: speaker.color,
+          border: menuOpen ? `1px solid ${speaker.color}` : '1px solid transparent',
+          borderRadius: 999, whiteSpace: 'nowrap', cursor: 'pointer', fontFamily: 'inherit',
+          transition: 'padding-right 120ms',
+        }}>
+        <span style={{ width: 5, height: 5, borderRadius: 3, background: speaker.color }}/>
+        {speaker.label}
+      </button>
+      {hover && (
+        <button onClick={(e) => { e.stopPropagation(); setMenuOpen(true); }}
+          title="More"
+          style={{
+            position: 'absolute', right: 2, top: '50%', transform: 'translateY(-50%)',
+            width: 20, height: 20, borderRadius: 10, border: 'none',
+            background: `color-mix(in oklch, ${speaker.color} 22%, transparent)`,
+            color: speaker.color, cursor: 'pointer',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}>
+          <Icon name="more" size={12}/>
+        </button>
+      )}
+      {hasPending && !menuOpen && (
+        <span className="speaker-chip__sparkle" style={{
+          position: 'absolute', top: -5, right: -6,
+          width: 14, height: 14, borderRadius: 7,
+          background: 'color-mix(in oklch, var(--accent-2) 90%, transparent)',
+          color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+          boxShadow: '0 0 0 2px var(--bg)', pointerEvents: 'none',
+        }}>
+          <Icon name="sparkle-mini" size={9} stroke={2.4}/>
+        </span>
+      )}
+      {menuOpen && (
+        <div ref={menuRef} role="menu" style={{
+          position: 'absolute', top: 30, right: 0, zIndex: 40,
+          minWidth: 220, padding: 4, borderRadius: 9,
+          background: 'var(--surface)', border: '1px solid var(--border-strong)',
+          boxShadow: '0 10px 30px rgba(0,0,0,0.35), 0 2px 6px rgba(0,0,0,0.2)',
+          fontSize: 12.5,
+        }}>
+          {hasPending && (
+            <>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 9px 4px' }}>
+                <Icon name="sparkle-mini" size={11} stroke={2.4} style={{ color: 'var(--text-3)' }}/>
+                <span style={{ fontSize: 11, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: 0.4, fontWeight: 600 }}>
+                  AI Suggestion
+                </span>
+              </div>
+              <button onClick={() => { accept(); setMenuOpen(false); }}
+                onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-2)'}
+                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 8, width: '100%',
+                  padding: '6px 9px', border: 'none', borderRadius: 6,
+                  background: 'transparent', color: 'var(--text)',
+                  cursor: 'pointer', fontFamily: 'inherit', fontSize: 12.5, textAlign: 'left',
+                }}>
+                <Icon name="check" size={13} style={{ color: 'var(--text-3)' }}/>
+                <span style={{ flex: 1 }}>
+                  Apply <span style={{ color: 'var(--text-2)', fontWeight: 500 }}>{speaker.suggestion}</span>
+                </span>
+              </button>
+              <MenuItem icon="x" onClick={() => { dismiss(); setMenuOpen(false); }}>
+                Dismiss suggestion
+              </MenuItem>
+              <div style={{ height: 1, background: 'var(--border)', margin: '4px 4px' }}/>
+            </>
+          )}
+          {isAccepted && (
+            <>
+              <MenuItem icon="undo" onClick={() => { revert(); setMenuOpen(false); }}>
+                Revert to {speaker.originalLabel}
+              </MenuItem>
+              <div style={{ height: 1, background: 'var(--border)', margin: '4px 4px' }}/>
+            </>
+          )}
+          <MenuItem icon="edit" onClick={() => setMenuOpen(false)}>Rename…</MenuItem>
+          <MenuItem icon="link" onClick={() => setMenuOpen(false)}>Merge into another…</MenuItem>
+          <MenuItem icon="filter" onClick={() => setMenuOpen(false)}>Filter by this speaker</MenuItem>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const App = () => {
+  const [speakers, setSpeakers] = useState(initialSpeakers);
+  const [openId, setOpenId] = useState(null);
+  const update = (id, patch) => setSpeakers(prev => prev.map(s => s.id === id ? { ...s, ...patch } : s));
+  return (
+    <div style={{ padding: 40, maxWidth: 1280, margin: '0 auto' }}>
+      <div style={{ marginBottom: 24 }}>
+        <h1 style={{ fontSize: 18, fontWeight: 600, margin: 0, letterSpacing: -0.2 }}>Speaker AI Suggestion — V2a Preview</h1>
+        <p style={{ fontSize: 13, color: 'var(--text-3)', margin: '6px 0 0' }}>
+          Hover a chip → click ••• to open the menu. Chips with a ✦ badge have an AI-suggested name.
+        </p>
+      </div>
+      <div style={{
+        padding: '10px 24px', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)',
+        background: 'color-mix(in oklch, var(--surface) 70%, var(--bg) 30%)',
+        display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', minHeight: 50,
+      }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: 0.4, fontWeight: 550 }}>
+          <Icon name="users" size={12}/> Speakers
+        </div>
+        <span style={{ fontSize: 11.5, color: 'var(--text-3)' }}>Click to filter · hover for actions</span>
+        <div style={{ flex: 1 }}/>
+        {speakers.map(sp => (
+          <SpeakerChip key={sp.id} speaker={sp}
+            menuOpen={openId === sp.id}
+            setMenuOpen={(open) => setOpenId(open ? sp.id : null)}
+            accept={() => update(sp.id, { label: sp.suggestion, suggestionAccepted: true })}
+            dismiss={() => update(sp.id, { suggestionDismissed: true })}
+            revert={() => update(sp.id, { label: sp.originalLabel, suggestionAccepted: false })}
+          />
+        ))}
+      </div>
+      <div style={{ marginTop: 32, padding: 16, borderRadius: 8, background: 'var(--surface)', border: '1px solid var(--border)', fontSize: 12.5, color: 'var(--text-2)', lineHeight: 1.6 }}>
+        <div style={{ fontSize: 11, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: 0.4, fontWeight: 600, marginBottom: 6 }}>How to test</div>
+        <div>• Hover Client 1/2/3 (✦ badge) → click ••• → menu shows AI Suggestion section first.</div>
+        <div>• Click "Apply 한화토탈 에저스 김병국" → chip updates, sparkle disappears.</div>
+        <div>• Re-open the menu → "Revert to Client 1" appears at top.</div>
+        <div>• Hover Consultant 1/2/3 (no badge) → menu shows only the existing 3 actions.</div>
+      </div>
+    </div>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

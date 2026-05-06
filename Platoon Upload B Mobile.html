@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Platoon Upload B · Mobile (Web on Safari)</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: #f4f4f6; height: 100%; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Pretendard Variable", Pretendard, system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="safari-chrome.jsx"></script>
+<script type="text/babel" src="mobile-shared.jsx"></script>
+<script type="text/babel" src="data.jsx"></script>
+<script type="text/babel" src="mobile-web-shared.jsx"></script>
+<script type="text/babel" src="mobile-upload-b.jsx"></script>
+
+<script type="text/babel" data-presets="env,react">
+const { DesignCanvas, DCSection, DCArtboard, SafariChrome } = window;
+const { MobileUploadB } = window;
+
+const DEVICE_W = 402;
+const DEVICE_H = 874;
+const PAD = 56;
+const ART_W = DEVICE_W + PAD * 2;
+const ART_H = DEVICE_H + PAD * 2;
+
+const SafariStage = ({ url = 'platoon.app/upload', children }) => (
+  <div style={{
+    width: '100%', height: '100%',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    background: 'radial-gradient(ellipse at center, #fafafb 0%, #eef0f3 100%)',
+  }}>
+    <SafariChrome url={url}>{children}</SafariChrome>
+  </div>
+);
+
+function App() {
+  return (
+    <DesignCanvas
+      title="Platoon Upload B · Mobile (Web)"
+      subtitle="Designed for iPhone Safari — not a native app. File-first, progressive upload."
+    >
+      <DCSection
+        id="upload-b-mobile-web"
+        title="Mobile web — Safari on iPhone"
+        subtitle="Drop a file → upload starts immediately. User fills metadata DURING processing, so perceived wait ≈ 0."
+      >
+        <DCArtboard id="m-upload-b-empty" label="Empty state" width={ART_W} height={ART_H}>
+          <div data-screen-label="01 Upload B Web · Empty" style={{ width: '100%', height: '100%' }}>
+            <SafariStage url="platoon.app/upload"><MobileUploadB/></SafariStage>
+          </div>
+        </DCArtboard>
+
+        <DCArtboard id="m-upload-b-active" label="Background upload + filling form" width={ART_W} height={ART_H}>
+          <div data-screen-label="02 Upload B Web · Active" style={{ width: '100%', height: '100%' }}>
+            <SafariStage url="platoon.app/upload">
+              <PreFilled/>
+            </SafariStage>
+          </div>
+        </DCArtboard>
+      </DCSection>
+    </DesignCanvas>
+  );
+}
+
+// Auto-fills the file zone after mount so the "Active" artboard shows the
+// in-progress card + dimmed-form-revealed state.
+function PreFilled() {
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    const t = setTimeout(() => {
+      const root = ref.current;
+      if (!root) return;
+      const input = root.querySelector('input[type="file"]');
+      if (!input) return;
+      const fakeFile = { name: '0416 자산운영본부장.m4a', size: 38_400_000 };
+      Object.defineProperty(input, 'files', { value: [fakeFile], writable: false, configurable: true });
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }, 80);
+    return () => clearTimeout(t);
+  }, []);
+  return <div ref={ref} style={{ width: '100%', height: '100%' }}><MobileUploadB/></div>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

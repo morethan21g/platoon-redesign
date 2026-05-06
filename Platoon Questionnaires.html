@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Platoon — Questionnaires</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #0e1218; color: #e8eaed;
+    font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  }
+  * { box-sizing: border-box; }
+  button { font-family: inherit; }
+  input, textarea { font-family: inherit; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.25); border-radius: 5px; border: 2px solid transparent; background-clip: content-box; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(128,128,128,0.4); background-clip: content-box; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" data-presets="env,react" src="primitives.jsx"></script>
+<script type="text/babel" data-presets="env,react" src="data.jsx"></script>
+<script type="text/babel" data-presets="env,react" src="variation-a-shell.jsx"></script>
+<script type="text/babel" data-presets="env,react" src="tweaks-panel.jsx"></script>
+<script type="text/babel" data-presets="env,react" src="questionnaires-data.jsx"></script>
+<script type="text/babel" data-presets="env,react" src="questionnaires-list.jsx"></script>
+<script type="text/babel" data-presets="env,react" src="questionnaires-drawer.jsx"></script>
+<script type="text/babel" data-presets="env,react" src="questionnaires-detail.jsx"></script>
+
+<script type="text/babel" data-presets="env,react">
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "theme": "dark",
+  "accent": "blue",
+  "navItem": "questionnaires"
+}/*EDITMODE-END*/;
+
+const QuestionnairesApp = () => {
+  const { useState, useMemo } = React;
+  const [tweaks, setTweak] = (window.useTweaks || ((d) => [d, () => {}]))(TWEAK_DEFAULTS);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [view, setView] = useState('list'); // list | detail
+  const [openQId, setOpenQId] = useState(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [, force] = useState(0);
+
+  const themeVars = useMemo(() => window.themeA(tweaks.theme, tweaks.accent), [tweaks.theme, tweaks.accent]);
+
+  // Override sidebar active item
+  const NAV = window.NAV_ITEMS.map(n => ({ ...n, active: n.id === 'questionnaires' }));
+  // Hack: monkey-patch so SidebarA reads our active state
+  window.NAV_ITEMS = NAV;
+
+  const open = (id) => { setOpenQId(id); setView('detail'); };
+  const back = () => setView('list');
+  const onDelete = (id) => {
+    window.QUESTIONNAIRES = window.QUESTIONNAIRES.filter(q => q.id !== id);
+    force(v => v+1);
+  };
+  const onDuplicate = (id) => {
+    const src = window.QUESTIONNAIRES.find(q => q.id === id);
+    if (!src) return;
+    const copy = { ...src, id: 'q' + Date.now(), name: src.name + ' (copy)', updatedAt: 'just now' };
+    window.QUESTIONNAIRES = [copy, ...window.QUESTIONNAIRES];
+    force(v => v+1);
+  };
+  const onCreate = (data) => {
+    const newQ = {
+      id: 'q' + Date.now(),
+      name: data.name,
+      createdAt: 'just now', updatedAt: 'just now',
+      categories: 1,
+      questions: data.mode === 'ai' ? Math.max(1, (data.paste.match(/\n/g) || []).length + 1) : data.manualQs.length,
+      interviews: [],
+      tree: [{
+        id: 'c1', title: 'Uncategorized',
+        subs: [{ id: 's1', title: 'Questions',
+          questions: data.mode === 'ai'
+            ? data.paste.split(/\n+/).filter(Boolean).map((t, i) => ({ id: 'qq' + i, text: t.trim() }))
+            : data.manualQs.map((t, i) => ({ id: 'qq' + i, text: t })),
+        }],
+      }],
+    };
+    window.QUESTIONNAIRES = [newQ, ...window.QUESTIONNAIRES];
+    setCreateOpen(false);
+    force(v => v+1);
+    open(newQ.id);
+  };
+
+  const qn = window.QUESTIONNAIRES.find(q => q.id === openQId);
+
+  return (
+    <div className="appQn" style={{
+      ...themeVars,
+      width: '100%', height: '100%', display: 'flex',
+      background: 'var(--bg)', color: 'var(--text)',
+      fontFeatureSettings: '"cv11", "ss01"', letterSpacing: -0.1,
+    }}>
+      <window.SidebarA collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed(v => !v)} onNav={() => {}}/>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        <window.TopbarA/>
+        {view === 'list' || !qn
+          ? <window.QuestionnairesList onOpen={open} onCreate={() => setCreateOpen(true)} onDelete={onDelete} onDuplicate={onDuplicate}/>
+          : <window.QuestionnaireDetail qn={qn} onBack={back}/>
+        }
+      </div>
+      {createOpen && <window.CreateQuestionnaireModal onClose={() => setCreateOpen(false)} onCreate={onCreate}/>}
+
+      {window.TweaksPanel && (
+        <window.TweaksPanel title="Tweaks">
+          <window.TweakSection title="Theme">
+            <window.TweakRadio label="Mode" value={tweaks.theme} onChange={v => setTweak('theme', v)}
+              options={[{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }]}/>
+            <window.TweakSelect label="Accent" value={tweaks.accent} onChange={v => setTweak('accent', v)}
+              options={[
+                { value: 'blue', label: 'Blue' },
+                { value: 'violet', label: 'Violet' },
+                { value: 'green', label: 'Green' },
+                { value: 'orange', label: 'Orange' },
+              ]}/>
+          </window.TweakSection>
+        </window.TweaksPanel>
+      )}
+    </div>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<QuestionnairesApp/>);
+</script>
+</body>
+</html>

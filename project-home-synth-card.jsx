@@ -5,11 +5,22 @@
 
 const PHSynthCard = ({ q, defaultExpanded = false }) => {
   const [expanded, setExpanded] = React.useState(defaultExpanded);
-  const [sourceMode, setSourceMode] = React.useState('summary'); // summary | quote
+  const [editing, setEditing] = React.useState(false);
+  const [draft, setDraft] = React.useState(q.synthesis ? q.synthesis.answer : '');
+  const [savedAnswer, setSavedAnswer] = React.useState(q.synthesis ? q.synthesis.answer : '');
+  const textareaRef = React.useRef(null);
+
+  React.useEffect(() => {
+    if (editing && textareaRef.current) {
+      textareaRef.current.focus();
+      textareaRef.current.select();
+    }
+  }, [editing]);
 
   const answers = q.answers || [];
   const hasAnswers = answers.length > 0;
   const syn = q.synthesis;
+  const displayAnswer = savedAnswer || (syn && syn.answer);
 
   return (
     <div style={{
@@ -23,8 +34,8 @@ const PHSynthCard = ({ q, defaultExpanded = false }) => {
         gridTemplateColumns: '1fr auto',
         gap: 20,
         alignItems: 'flex-start',
-        cursor: hasAnswers ? 'pointer' : 'default',
-      }} onClick={() => hasAnswers && setExpanded(!expanded)}>
+        cursor: hasAnswers && !editing ? 'pointer' : 'default',
+      }} onClick={() => hasAnswers && !editing && setExpanded(!expanded)}>
 
         <div style={{ minWidth: 0 }}>
           <div style={{
@@ -34,34 +45,63 @@ const PHSynthCard = ({ q, defaultExpanded = false }) => {
 
           {/* Working answer — the hero */}
           {hasAnswers && syn ? (
-            <div style={{
-              fontSize: 15, color: 'var(--text)', lineHeight: 1.55,
-              letterSpacing: -0.2, fontWeight: 450,
-            }}>
-              {syn.answer}
-              <span style={{
-                fontSize: 11, color: 'var(--text-3)', fontWeight: 400,
-                marginLeft: 8, whiteSpace: 'nowrap',
+            editing ? (
+              <div onClick={e => e.stopPropagation()}>
+                <textarea
+                  ref={textareaRef}
+                  value={draft}
+                  onChange={e => setDraft(e.target.value)}
+                  rows={4}
+                  style={{
+                    width: '100%', boxSizing: 'border-box',
+                    background: 'var(--surface-2)', color: 'var(--text)',
+                    border: '1px solid var(--accent)', borderRadius: 8,
+                    padding: '10px 12px', fontFamily: 'inherit',
+                    fontSize: 15, lineHeight: 1.55, letterSpacing: -0.2,
+                    resize: 'vertical', outline: 'none',
+                  }}
+                />
+                <div style={{
+                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                  marginTop: 8, gap: 12, flexWrap: 'wrap',
+                }}>
+                  <div style={{ fontSize: 11.5, color: 'var(--text-3)', lineHeight: 1.4 }}>
+                    Manual edits override the auto-synthesized answer until new interviews trigger a re-sync.
+                  </div>
+                  <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                    <Btn size="sm" variant="ghost" onClick={() => { setDraft(savedAnswer); setEditing(false); }}>
+                      Cancel
+                    </Btn>
+                    <Btn size="sm" variant="solid" onClick={() => { setSavedAnswer(draft); setEditing(false); }}>
+                      Save
+                    </Btn>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div style={{
+                fontSize: 15, color: 'var(--text)', lineHeight: 1.55,
+                letterSpacing: -0.2, fontWeight: 450,
               }}>
-                · {syn.updated} 업데이트
-              </span>
-            </div>
+                {displayAnswer}
+              </div>
+            )
           ) : (
             <div style={{
               fontSize: 13, color: 'var(--text-3)', lineHeight: 1.5,
               fontStyle: 'italic',
             }}>
-              아직 답변이 없습니다. 이 질문에 관련된 인터뷰를 업로드하면 자동으로 답이 합성됩니다.
+              No answer yet. Upload an interview related to this question and an answer will be synthesized automatically.
             </div>
           )}
         </div>
 
         {/* Right: actions */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0, marginTop: 2 }}>
-          {hasAnswers && (
+          {hasAnswers && !editing && (
             <button
-              onClick={e => e.stopPropagation()}
-              title="답변 수동 편집"
+              onClick={e => { e.stopPropagation(); setDraft(displayAnswer); setEditing(true); }}
+              title="Edit answer"
               style={{
                 background: 'transparent', border: '1px solid var(--border)',
                 color: 'var(--text-3)', width: 28, height: 28, borderRadius: 6,
@@ -70,7 +110,7 @@ const PHSynthCard = ({ q, defaultExpanded = false }) => {
               <Icon name="edit" size={13}/>
             </button>
           )}
-          {hasAnswers && (
+          {hasAnswers && !editing && (
             <Icon
               name="chevron-down"
               size={14}
@@ -100,32 +140,13 @@ const PHSynthCard = ({ q, defaultExpanded = false }) => {
             <div style={{
               fontSize: 11, fontWeight: 600, color: 'var(--text-3)',
               letterSpacing: 0.4, textTransform: 'uppercase',
-            }}>기여한 인터뷰 · {answers.length}</div>
-            <div style={{
-              display: 'inline-flex', border: '1px solid var(--border)', borderRadius: 6,
-              background: 'var(--surface)', padding: 2, fontSize: 11,
-            }} onClick={e => e.stopPropagation()}>
-              {['summary', 'quote'].map(m => (
-                <button key={m}
-                  onClick={() => setSourceMode(m)}
-                  style={{
-                    padding: '2px 9px', borderRadius: 4, cursor: 'pointer',
-                    border: 'none', fontFamily: 'inherit',
-                    background: sourceMode === m ? 'var(--surface-3)' : 'transparent',
-                    color: sourceMode === m ? 'var(--text)' : 'var(--text-3)',
-                    fontWeight: sourceMode === m ? 600 : 450,
-                  }}>
-                  {m === 'summary' ? '요약' : '원문'}
-                </button>
-              ))}
-            </div>
+            }}>Contributing interviews · {answers.length}</div>
           </div>
 
           {/* Source rows — one line each */}
           <div>
             {answers.map((a, i) => {
-              const showQuote = sourceMode === 'quote';
-              const body = showQuote ? `"${a.quote}"` : a.summary;
+              const body = a.summary;
               return (
                 <div key={a.interviewId} style={{
                   display: 'grid',
@@ -148,7 +169,7 @@ const PHSynthCard = ({ q, defaultExpanded = false }) => {
                   <div style={{
                     fontSize: 12.5, color: 'var(--text-2)', lineHeight: 1.4,
                     whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-                    fontStyle: showQuote ? 'italic' : 'normal', minWidth: 0,
+                    minWidth: 0,
                   }} title={body}>{body}</div>
                 </div>
               );

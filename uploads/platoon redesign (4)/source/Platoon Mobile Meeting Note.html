@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Platoon · Mobile Meeting Note</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; }
+  html.theme-dark, html.theme-dark body { background: #1c1c1e; color: #fff; }
+  html.theme-light, html.theme-light body { background: #e8eaed; color: #111; }
+  body {
+    font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  #root {
+    width: 100vw; height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 280ms ease;
+  }
+  html.theme-dark #root {
+    background:
+      radial-gradient(1200px 800px at 50% 30%, oklch(28% 0.04 260) 0%, oklch(14% 0.012 260) 70%);
+  }
+  html.theme-light #root {
+    background:
+      radial-gradient(1200px 800px at 50% 30%, oklch(96% 0.005 260) 0%, oklch(86% 0.008 260) 70%);
+  }
+  /* hide scrollbars within phone */
+  ::-webkit-scrollbar { width: 0; height: 0; }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="mobile-meeting-data.jsx"></script>
+<script type="text/babel" src="mobile-meeting-shared.jsx"></script>
+<script type="text/babel" src="mobile-meeting-drawer.jsx"></script>
+<script type="text/babel" src="mobile-meeting-detail.jsx"></script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect } = React;
+
+const App = () => {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  // theme: 'dark' | 'light' — persisted across reloads
+  const [theme, setTheme] = useState(() => {
+    try { return localStorage.getItem('mm-theme') || 'dark'; } catch { return 'dark'; }
+  });
+
+  // sync to <html> class so root background follows the theme too
+  useEffect(() => {
+    document.documentElement.classList.remove('theme-dark', 'theme-light');
+    document.documentElement.classList.add(`theme-${theme}`);
+    try { localStorage.setItem('mm-theme', theme); } catch {}
+  }, [theme]);
+
+  const toggleTheme = () => setTheme(t => t === 'dark' ? 'light' : 'dark');
+
+  // Apply tokens for current theme
+  const tokens = theme === 'light' ? MOBILE_LIGHT : MOBILE_DARK;
+  const tokenStyle = Object.entries(tokens).reduce((s, [k, v]) => (s[k] = v, s), {});
+
+  return (
+    <IOSDevice dark={theme === 'dark'} width={402} height={874}>
+      <div style={{
+        ...tokenStyle,
+        position: 'relative',
+        width: '100%', height: '100%',
+        display: 'flex', flexDirection: 'column',
+        background: 'var(--bg)', color: 'var(--text)',
+        fontFamily: MFONT,
+        overflow: 'hidden',
+        transition: 'background 280ms ease, color 280ms ease',
+      }}>
+        {/* Status bar inset — IOSDevice absolutely overlays its status bar over our content */}
+        <div style={{ height: 54, flexShrink: 0 }}/>
+        <MmDetail onMenu={() => setDrawerOpen(true)}/>
+        {/* home indicator inset */}
+        <div style={{ height: 28, flexShrink: 0 }}/>
+        <MmDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} theme={theme} onToggleTheme={toggleTheme}/>
+      </div>
+    </IOSDevice>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

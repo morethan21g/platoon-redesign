@@ -90,12 +90,7 @@ const PHSidebar = ({ active = 'home' }) => {
         })}
       </nav>
       <div style={{ padding: 10, borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 8 }}>
-        <div style={{
-          width: 28, height: 28, borderRadius: 14,
-          background: 'linear-gradient(135deg, var(--accent), var(--accent-2))',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: '#fff', fontSize: 11.5, fontWeight: 600,
-        }}>JW</div>
+        <Avatar name="junhee woo" initials="JW" size={28} ring="var(--sidebar)"/>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 12.5, fontWeight: 500 }}>junhee woo</div>
           <div style={{ fontSize: 11, color: 'var(--text-3)' }}>Work</div>
@@ -136,7 +131,9 @@ const PHTopbar = () => (
 // Gives project-level orientation without dominating the page.
 const PHProjectStrip = ({ variant = 'full' }) => {
   const p = PH_PROJECT;
-  const progress = p.weekNow / p.weekTotal;
+  const hasWeek = typeof p.weekNow === 'number' && typeof p.weekTotal === 'number' && p.weekTotal > 0;
+  const hasTeam = Array.isArray(p.team) && p.team.length > 0;
+  const progress = hasWeek ? p.weekNow / p.weekTotal : 0;
   return (
     <div style={{
       padding: '18px 28px 16px',
@@ -157,7 +154,6 @@ const PHProjectStrip = ({ variant = 'full' }) => {
             <h1 style={{ fontSize: 18, fontWeight: 600, letterSpacing: -0.3, margin: 0 }}>{p.name}</h1>
             <span style={{ fontSize: 12.5, color: 'var(--text-3)' }}>{p.client} · {p.stream}</span>
           </div>
-          <div style={{ fontSize: 12, color: 'var(--text-2)', marginTop: 3 }}>{p.phase}</div>
         </div>
       </div>
 
@@ -165,20 +161,30 @@ const PHProjectStrip = ({ variant = 'full' }) => {
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontSize: 11, color: 'var(--text-3)', letterSpacing: 0.3, textTransform: 'uppercase' }}>Week</div>
-          <div style={{ fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
-            {p.weekNow}<span style={{ color: 'var(--text-3)', fontWeight: 400 }}> / {p.weekTotal}</span>
-          </div>
+          {hasWeek ? (
+            <div style={{ fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+              {p.weekNow}<span style={{ color: 'var(--text-3)', fontWeight: 400 }}> / {p.weekTotal}</span>
+            </div>
+          ) : (
+            <button style={{
+              background: 'transparent', border: '1px dashed var(--border-strong)',
+              color: 'var(--text-3)', fontSize: 11.5, padding: '3px 8px',
+              borderRadius: 6, cursor: 'pointer', fontFamily: 'inherit', marginTop: 2,
+            }}>+ Set timeline</button>
+          )}
         </div>
-        <div style={{
-          width: 120, height: 6, borderRadius: 3,
-          background: 'var(--surface-3)', overflow: 'hidden',
-        }}>
+        {hasWeek && (
           <div style={{
-            width: `${progress * 100}%`, height: '100%',
-            background: 'linear-gradient(90deg, var(--accent), var(--accent-2))',
-            borderRadius: 3,
-          }}/>
-        </div>
+            width: 120, height: 6, borderRadius: 3,
+            background: 'var(--surface-3)', overflow: 'hidden',
+          }}>
+            <div style={{
+              width: `${progress * 100}%`, height: '100%',
+              background: 'linear-gradient(90deg, var(--accent), var(--accent-2))',
+              borderRadius: 3,
+            }}/>
+          </div>
+        )}
       </div>
 
       {/* Interviews count */}
@@ -186,9 +192,6 @@ const PHProjectStrip = ({ variant = 'full' }) => {
         <div style={{ fontSize: 11, color: 'var(--text-3)', letterSpacing: 0.3, textTransform: 'uppercase' }}>Interviews</div>
         <div style={{ fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
           {p.interviews.done}
-          <span style={{ color: 'var(--text-3)', fontWeight: 400, fontSize: 12, marginLeft: 6 }}>
-            +{p.interviews.planned} planned
-          </span>
         </div>
       </div>
 
@@ -196,20 +199,28 @@ const PHProjectStrip = ({ variant = 'full' }) => {
       {variant === 'full' && (
         <div>
           <div style={{ fontSize: 11, color: 'var(--text-3)', letterSpacing: 0.3, textTransform: 'uppercase', marginBottom: 4 }}>Team</div>
-          <div style={{ display: 'flex' }}>
-            {p.team.map((m, i) => (
-              <div key={m.name} title={`${m.name} · ${m.role}`} style={{
-                width: 26, height: 26, borderRadius: 13,
-                background: i === 0
-                  ? 'linear-gradient(135deg, var(--accent), var(--accent-2))'
-                  : i === 1 ? 'oklch(60% 0.14 40)' : 'oklch(60% 0.14 160)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: '#fff', fontSize: 10.5, fontWeight: 600,
-                border: '2px solid var(--surface)',
-                marginLeft: i > 0 ? -6 : 0,
-              }}>{m.initials}</div>
-            ))}
-          </div>
+          {hasTeam ? (
+            <div style={{ display: 'flex' }}>
+              {p.team.map((m, i) => (
+                <Avatar key={m.name}
+                  name={`${m.name} · ${m.role}`}
+                  initials={m.initials}
+                  size={26}
+                  ring="var(--surface)"
+                  style={{ marginLeft: i > 0 ? -6 : 0 }}
+                />
+              ))}
+            </div>
+          ) : (
+            <button style={{
+              background: 'transparent', border: '1px dashed var(--border-strong)',
+              color: 'var(--text-3)', fontSize: 11.5, padding: '3px 8px',
+              borderRadius: 6, cursor: 'pointer', fontFamily: 'inherit',
+              display: 'inline-flex', alignItems: 'center', gap: 4,
+            }}>
+              <Icon name="plus" size={11}/> Invite team
+            </button>
+          )}
         </div>
       )}
     </div>

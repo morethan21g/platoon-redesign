@@ -180,12 +180,30 @@ const PH_QUESTIONS = [
     text: '클라이언트 내부 우선순위는 매출인가, 마진인가, 점유율인가?',
     tags: ['클라이언트', '우선순위'],
     answers: [],
+    coverage: [
+      { interviewId: 'i2', status: 'mentioned', note: '"Q3 readout" 일정 얘기는 나왔지만 우선순위 자체는 합의 안 됨' },
+      { interviewId: 'i4', status: 'mentioned', note: '클라이언트 사이드는 마진 중심으로 본다는 추정만 언급' },
+      { interviewId: 'i1', status: 'not-discussed' },
+      { interviewId: 'i3', status: 'not-discussed' },
+      { interviewId: 'i6', status: 'not-discussed' },
+      { interviewId: 'i7', status: 'not-discussed' },
+      { interviewId: 'i8', status: 'not-discussed' },
+    ],
   },
   {
     id: 'q6',
     text: '규제 리스크(택배법 개정 등)가 진입 타이밍에 미치는 영향은?',
     tags: ['규제', 'Timing'],
     answers: [],
+    coverage: [
+      { interviewId: 'i4', status: 'mentioned', note: '택배법 얘기는 짧게 나왔으나 진입 타이밍 영향까지는 언급 없음' },
+      { interviewId: 'i1', status: 'not-discussed' },
+      { interviewId: 'i2', status: 'not-discussed' },
+      { interviewId: 'i3', status: 'not-discussed' },
+      { interviewId: 'i6', status: 'not-discussed' },
+      { interviewId: 'i7', status: 'not-discussed' },
+      { interviewId: 'i8', status: 'not-discussed' },
+    ],
   },
 ];
 

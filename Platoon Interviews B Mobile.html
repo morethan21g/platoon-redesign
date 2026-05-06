@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Platoon Interviews B · Mobile (Safari)</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: #f4f4f6; height: 100%; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Pretendard Variable", Pretendard, system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+</style>
+
+<script>
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "theme": "dark"
+}/*EDITMODE-END*/;
+</script>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="safari-chrome.jsx"></script>
+<script type="text/babel" src="data.jsx"></script>
+<script type="text/babel" src="mobile-shared.jsx"></script>
+<script type="text/babel" src="mobile-web-shared.jsx"></script>
+<script type="text/babel" src="mobile-interviews-b.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+
+<script type="text/babel" data-presets="env,react">
+const { DesignCanvas, DCSection, DCArtboard, SafariChrome } = window;
+const { MobileInterviewsB, InterviewsBFab } = window;
+const { TweaksPanel, useTweaks, TweakSection, TweakRadio } = window;
+
+const DEVICE_W = 402;
+const DEVICE_H = 874;
+const PAD = 56;
+const ART_W = DEVICE_W + PAD * 2;
+const ART_H = DEVICE_H + PAD * 2;
+
+const SafariStage = ({ url = 'platoon.app/interviews', dark, overlay, children }) => (
+  <div style={{
+    width: '100%', height: '100%',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    background: dark
+      ? 'radial-gradient(ellipse at center, #1d1f24 0%, #0c0d10 100%)'
+      : 'radial-gradient(ellipse at center, #fafafb 0%, #eef0f3 100%)',
+    transition: 'background 240ms ease',
+  }}>
+    <SafariChrome url={url} dark={dark} overlay={overlay}>{children}</SafariChrome>
+  </div>
+);
+
+function App() {
+  const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const isDark = tweaks.theme === 'dark';
+
+  return (
+    <>
+      <DesignCanvas
+        title="Platoon Interviews B · Mobile (Web)"
+        subtitle={`Editorial-toned Interviews list · ${isDark ? 'Dark' : 'Light'} mode · iPhone Safari`}
+      >
+        <DCSection
+          id="interviews-b-mobile"
+          title="Interviews — Mobile (Variation B)"
+          subtitle="Toggle Tweaks (top-right toolbar) to switch between light and dark."
+        >
+          <DCArtboard id="m-iv-b-default" label="Default · all interviews" width={ART_W} height={ART_H}>
+            <div data-screen-label="01 Interviews B Web · Default" style={{ width: '100%', height: '100%' }}>
+              <SafariStage url="platoon.app/interviews" dark={isDark} overlay={<InterviewsBFab dark={isDark}/>}>
+                <MobileInterviewsB dark={isDark}/>
+              </SafariStage>
+            </div>
+          </DCArtboard>
+
+          <DCArtboard id="m-iv-b-filter" label="External filter applied" width={ART_W} height={ART_H}>
+            <div data-screen-label="02 Interviews B Web · External" style={{ width: '100%', height: '100%' }}>
+              <SafariStage url="platoon.app/interviews?network=external" dark={isDark} overlay={<InterviewsBFab dark={isDark}/>}>
+                <PreFiltered filter="external" dark={isDark}/>
+              </SafariStage>
+            </div>
+          </DCArtboard>
+
+          <DCArtboard id="m-iv-b-search" label="Search active" width={ART_W} height={ART_H}>
+            <div data-screen-label="03 Interviews B Web · Search" style={{ width: '100%', height: '100%' }}>
+              <SafariStage url="platoon.app/interviews?q=BCG" dark={isDark} overlay={<InterviewsBFab dark={isDark}/>}>
+                <PreSearched query="BCG" dark={isDark}/>
+              </SafariStage>
+            </div>
+          </DCArtboard>
+        </DCSection>
+      </DesignCanvas>
+
+      <TweaksPanel title="Tweaks">
+        <TweakSection title="Theme" subtitle="Mirrors Variation B's editorial light & dark themes.">
+          <TweakRadio
+            label="Mode"
+            value={tweaks.theme}
+            options={[
+              { value: 'light', label: 'Light' },
+              { value: 'dark',  label: 'Dark'  },
+            ]}
+            onChange={v => setTweak('theme', v)}/>
+        </TweakSection>
+      </TweaksPanel>
+    </>
+  );
+}
+
+// Pre-fill helpers — wrap MobileInterviewsB and post-mount nudge filter / query
+// via DOM (clicking a pill / typing into the search input).
+function PreFiltered({ filter, dark }) {
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    const t = setTimeout(() => {
+      const root = ref.current;
+      if (!root) return;
+      const buttons = root.querySelectorAll('button');
+      const labelMap = { external: 'External', internal: 'Internal', recent: 'This week' };
+      const target = labelMap[filter];
+      buttons.forEach(b => { if (b.textContent.trim() === target) b.click(); });
+    }, 80);
+    return () => clearTimeout(t);
+  // include `dark` so it re-clicks when theme changes (re-mount keeps state via key)
+  }, [filter, dark]);
+  return <div ref={ref} style={{ width: '100%', height: '100%' }}><MobileInterviewsB dark={dark}/></div>;
+}
+
+function PreSearched({ query, dark }) {
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    const t = setTimeout(() => {
+      const root = ref.current;
+      if (!root) return;
+      const input = root.querySelector('input[placeholder*="Search"]');
+      if (!input) return;
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(input, query);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }, 80);
+    return () => clearTimeout(t);
+  }, [query, dark]);
+  return <div ref={ref} style={{ width: '100%', height: '100%' }}><MobileInterviewsB dark={dark}/></div>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

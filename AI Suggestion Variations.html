@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Speaker AI Suggestion — Variations</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" rel="stylesheet">
+<style>
+  :root {
+    --bg: oklch(16% 0.008 260);
+    --surface: oklch(19% 0.01 260);
+    --surface-2: oklch(22% 0.01 260);
+    --surface-3: oklch(26% 0.012 260);
+    --border: oklch(26% 0.01 260);
+    --border-strong: oklch(34% 0.012 260);
+    --text: oklch(95% 0.005 260);
+    --text-2: oklch(72% 0.008 260);
+    --text-3: oklch(55% 0.01 260);
+    --accent: oklch(68% 0.16 250);
+    --accent-2: oklch(72% 0.13 280);
+    /* Speaker hues — Client (warm), Consultant (cool) */
+    --client-1: oklch(68% 0.16 25);
+    --client-2: oklch(70% 0.15 45);
+    --client-3: oklch(72% 0.14 65);
+    --consultant-1: oklch(70% 0.13 200);
+    --consultant-2: oklch(70% 0.13 230);
+    --consultant-3: oklch(70% 0.13 270);
+  }
+  html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    letter-spacing: -0.1px;
+  }
+  * { box-sizing: border-box; }
+  button { font-family: inherit; }
+  #root { width: 100vw; height: 100vh; overflow: hidden; }
+
+  /* Sparkle pulse */
+  @keyframes sparklePulse {
+    0%, 100% { opacity: 0.85; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.08); }
+  }
+  .sparkle { animation: sparklePulse 2.4s ease-in-out infinite; }
+  /* Shimmer for AI accent */
+  @keyframes shimmerSweep {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  .ai-shimmer-text {
+    background: linear-gradient(90deg,
+      var(--text) 0%,
+      var(--text) 35%,
+      color-mix(in oklch, var(--accent-2) 80%, var(--text)) 50%,
+      var(--text) 65%,
+      var(--text) 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmerSweep 4s linear infinite;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="design-canvas.jsx"></script>
+
+<script type="text/babel" data-presets="env,react">
+const { useState, useRef, useEffect } = React;
+
+// ───────── Icons ─────────
+const Icon = ({ name, size = 14, stroke = 1.6, style = {} }) => {
+  const p = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: stroke, strokeLinecap: 'round', strokeLinejoin: 'round', style };
+  switch (name) {
+    case 'sparkles': return <svg {...p}><path d="M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21M6.2 6.2l2.4 2.4M15.4 15.4l2.4 2.4M6.2 17.8l2.4-2.4M15.4 8.6l2.4-2.4"/></svg>;
+    case 'sparkle-mini': return <svg {...p}><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/></svg>;
+    case 'check': return <svg {...p}><path d="m5 12 5 5L20 7"/></svg>;
+    case 'x': return <svg {...p}><path d="M6 6l12 12M18 6 6 18"/></svg>;
+    case 'edit': return <svg {...p}><path d="M16 3 21 8 8 21H3v-5z"/></svg>;
+    case 'users': return <svg {...p}><circle cx="9" cy="8" r="3.2"/><path d="M2.5 19c.6-3.2 3.3-5 6.5-5s5.9 1.8 6.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15 14.5c3 .3 5.2 1.8 5.5 4.5"/></svg>;
+    case 'arrow-down': return <svg {...p}><path d="M12 5v14M6 13l6 6 6-6"/></svg>;
+    case 'chevron-down': return <svg {...p}><path d="m6 9 6 6 6-6"/></svg>;
+    case 'undo': return <svg {...p}><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10H9"/></svg>;
+    default: return null;
+  }
+};
+
+// Speakers (matches data-meeting.jsx structure)
+const SPEAKERS = [
+  { id: 'cl1', label: 'Client 1', role: 'client', color: 'var(--client-1)', suggestion: { full: '한화토탈 에저스 김병국' } },
+  { id: 'cl2', label: 'Client 2', role: 'client', color: 'var(--client-2)', suggestion: { full: '한화토탈 에저스 이상훈' } },
+  { id: 'cl3', label: 'Client 3', role: 'client', color: 'var(--client-3)', suggestion: { full: '한화토탈 에저스 박민재' } },
+  { id: 'co1', label: 'Consultant 1', role: 'consultant', color: 'var(--consultant-1)', suggestion: null },
+  { id: 'co2', label: 'Consultant 2', role: 'consultant', color: 'var(--consultant-2)', suggestion: null },
+  { id: 'co3', label: 'Consultant 3', role: 'consultant', color: 'var(--consultant-3)', suggestion: null },
+];
+
+// ───────── Shared MenuRow (mirrors MenuItem from meeting-speaker-bar.jsx) ─────────
+const MenuRow = ({ icon, children, onClick, danger }) => {
+  const [h, setH] = useState(false);
+  return (
+    <button onClick={onClick} onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
+      style={{
+        display: 'flex', alignItems: 'center', gap: 8, width: '100%',
+        padding: '6px 9px', border: 'none', borderRadius: 6,
+        background: h ? 'var(--surface-2)' : 'transparent',
+        color: danger ? 'var(--danger)' : 'var(--text)',
+        cursor: 'pointer', fontFamily: 'inherit', fontSize: 12.5, textAlign: 'left',
+      }}>
+      {icon && <Icon name={icon} size={13} style={{ color: 'var(--text-3)' }}/>}
+      {children}
+    </button>
+  );
+};
+
+// ───────── Shared SpeakerBar shell ─────────
+const BarShell = ({ children, hint = 'Click to filter · hover for actions' }) => (
+  <div style={{
+    padding: '10px 24px', borderBottom: '1px solid var(--border)',
+    background: 'color-mix(in oklch, var(--surface) 70%, var(--bg) 30%)',
+    display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
+    minHeight: 50,
+  }}>
+    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: 0.4, fontWeight: 550 }}>
+      <Icon name="users" size={12}/> Speakers
+    </div>
+    <span style={{ fontSize: 11.5, color: 'var(--text-3)' }}>{hint}</span>
+    <div style={{ flex: 1 }}/>
+    {children}
+  </div>
+);
+
+// Plain chip (no suggestion)
+const Chip = ({ sp, hasSparkle }) => (
+  <span style={{ position: 'relative', display: 'inline-flex' }}>
+    <span style={{
+      display: 'inline-flex', alignItems: 'center', gap: 6,
+      height: 24, padding: '0 9px', fontSize: 11.5, fontWeight: 550, letterSpacing: 0.1,
+      background: `color-mix(in oklch, ${sp.color} 14%, transparent)`,
+      color: sp.color, border: '1px solid transparent',
+      borderRadius: 999, whiteSpace: 'nowrap',
+    }}>
+      <span style={{ width: 5, height: 5, borderRadius: 3, background: sp.color }}/>
+      {sp.label}
+    </span>
+    {hasSparkle && (
+      <span className="sparkle" style={{
+        position: 'absolute', top: -5, right: -6,
+        width: 14, height: 14, borderRadius: 7,
+        background: 'color-mix(in oklch, var(--accent-2) 90%, transparent)',
+        color: '#fff',
+        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+        boxShadow: '0 0 0 2px var(--bg)',
+      }}>
+        <Icon name="sparkle-mini" size={9} stroke={2.4}/>
+      </span>
+    )}
+  </span>
+);
+
+// ═══════════════════════════════════════════════════════════════
+// VARIATION 1 — Inline suggestion ghost-text
+//   Suggested name appears INSIDE the chip in a dimmed style with
+//   tiny sparkle. Tab/click accepts. Most native to the chip metaphor.
+// ═══════════════════════════════════════════════════════════════
+const Variation1 = () => {
+  const [accepted, setAccepted] = useState({});
+  const [dismissed, setDismissed] = useState({});
+  return (
+    <div>
+      <BarShell hint="Tab to accept AI suggestion · hover to dismiss">
+        {SPEAKERS.map(sp => {
+          const sug = sp.suggestion;
+          const isAccepted = accepted[sp.id];
+          const isDismissed = dismissed[sp.id];
+          const showSug = sug && !isAccepted && !isDismissed;
+          return (
+            <V1Chip key={sp.id} sp={sp} sug={sug} showSug={showSug} isAccepted={isAccepted}
+              onAccept={() => setAccepted(p => ({ ...p, [sp.id]: true }))}
+              onDismiss={() => setDismissed(p => ({ ...p, [sp.id]: true }))}/>
+          );
+        })}
+      </BarShell>
+    </div>
+  );
+};
+const V1Chip = ({ sp, sug, showSug, isAccepted, onAccept, onDismiss }) => {
+  const [hover, setHover] = useState(false);
+  const label = isAccepted ? sug.name : sp.label;
+  return (
+    <span style={{ position: 'relative', display: 'inline-flex' }}
+      onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+      <button
+        onClick={() => showSug && onAccept()}
+        title={showSug ? `Accept: ${sug.name} (${sug.org})` : ''}
+        style={{
+          display: 'inline-flex', alignItems: 'center', gap: 6,
+          height: 24, padding: '0 9px',
+          paddingRight: showSug && hover ? 26 : 9,
+          fontSize: 11.5, fontWeight: 550, letterSpacing: 0.1,
+          background: `color-mix(in oklch, ${sp.color} 14%, transparent)`,
+          color: sp.color, border: '1px solid transparent',
+          borderRadius: 999, whiteSpace: 'nowrap', cursor: showSug ? 'pointer' : 'default',
+          fontFamily: 'inherit',
+          transition: 'padding-right 120ms',
+        }}>
+        <span style={{ width: 5, height: 5, borderRadius: 3, background: sp.color }}/>
+        <span>{label}</span>
+        {showSug && (
+          <>
+            <span style={{ color: 'color-mix(in oklch, var(--text-3) 70%, transparent)', fontWeight: 400, marginLeft: 1 }}>
+              →
+            </span>
+            <span className="ai-shimmer-text" style={{ fontWeight: 500 }}>
+              {sug.name}
+            </span>
+            <Icon name="sparkle-mini" size={9} stroke={2.4} style={{ color: 'var(--accent-2)', marginLeft: -2 }}/>
+          </>
+        )}
+        {isAccepted && (
+          <span style={{ fontSize: 10.5, color: 'color-mix(in oklch, currentColor 70%, transparent)', fontWeight: 400 }}>· {sug.org}</span>
+        )}
+      </button>
+      {showSug && hover && (
+        <button onClick={(e) => { e.stopPropagation(); onDismiss(); }} style={{
+          position: 'absolute', right: 2, top: '50%', transform: 'translateY(-50%)',
+          width: 20, height: 20, borderRadius: 10, border: 'none',
+          background: `color-mix(in oklch, ${sp.color} 22%, transparent)`,
+          color: sp.color, cursor: 'pointer',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+        }} title="Dismiss suggestion">
+          <Icon name="x" size={10} stroke={2.2}/>
+        </button>
+      )}
+    </span>
+  );
+};
+
+// ═══════════════════════════════════════════════════════════════
+// VARIATION 2 — Sparkle hover popover (matches existing menu pattern)
+//   Chip shows tiny sparkle indicator (top-right). Hovering reveals
+//   a small popover styled like the existing speaker hover menu.
+//   No floating Apply button — uses two equal text-button rows.
+// ═══════════════════════════════════════════════════════════════
+const Variation2 = () => {
+  const [openId, setOpenId] = useState('cl1');
+  const [accepted, setAccepted] = useState({});
+  const [dismissed, setDismissed] = useState({});
+  return (
+    <div>
+      <BarShell hint="Sparkle ✦ marks AI suggestions · click to review">
+        {SPEAKERS.map(sp => {
+          const sug = sp.suggestion;
+          const showSug = sug && !accepted[sp.id] && !dismissed[sp.id];
+          return (
+            <V2Chip key={sp.id} sp={sp} sug={sug} showSug={showSug}
+              accepted={accepted[sp.id]}
+              open={openId === sp.id && showSug}
+              onToggle={() => setOpenId(openId === sp.id ? null : sp.id)}
+              onAccept={() => { setAccepted(p => ({ ...p, [sp.id]: true })); setOpenId(null); }}
+              onDismiss={() => { setDismissed(p => ({ ...p, [sp.id]: true })); setOpenId(null); }}/>
+          );
+        })}
+      </BarShell>
+    </div>
+  );
+};
+const V2Chip = ({ sp, sug, showSug, accepted, open, onToggle, onAccept, onDismiss }) => {
+  const label = accepted ? sug.name : sp.label;
+  return (
+    <span style={{ position: 'relative', display: 'inline-flex' }}>
+      <button onClick={showSug ? onToggle : undefined}
+        style={{
+          display: 'inline-flex', alignItems: 'center', gap: 6,
+          height: 24, padding: '0 9px',
+          fontSize: 11.5, fontWeight: 550, letterSpacing: 0.1,
+          background: open
+            ? `color-mix(in oklch, ${sp.color} 22%, transparent)`
+            : `color-mix(in oklch, ${sp.color} 14%, transparent)`,
+          color: sp.color,
+          border: open ? `1px solid ${sp.color}` : '1px solid transparent',
+          borderRadius: 999, whiteSpace: 'nowrap',
+          cursor: showSug ? 'pointer' : 'default', fontFamily: 'inherit',
+        }}>
+        <span style={{ width: 5, height: 5, borderRadius: 3, background: sp.color }}/>
+        {label}
+        {accepted && <span style={{ fontSize: 10.5, color: 'color-mix(in oklch, currentColor 70%, transparent)', fontWeight: 400 }}>· {sug.org}</span>}
+      </button>
+      {showSug && (
+        <span className="sparkle" style={{
+          position: 'absolute', top: -5, right: -6,
+          width: 14, height: 14, borderRadius: 7,
+          background: 'color-mix(in oklch, var(--accent-2) 90%, transparent)',
+          color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+          boxShadow: '0 0 0 2px var(--bg)', pointerEvents: 'none',
+        }}>
+          <Icon name="sparkle-mini" size={9} stroke={2.4}/>
+        </span>
+      )}
+      {open && (
+        <div style={{
+          position: 'absolute', top: 30, right: 0, zIndex: 40,
+          minWidth: 200, padding: 4, borderRadius: 9,
+          background: 'var(--surface)', border: '1px solid var(--border-strong)',
+          boxShadow: '0 10px 30px rgba(0,0,0,0.35), 0 2px 6px rgba(0,0,0,0.2)',
+          fontSize: 12.5,
+        }}>
+          {/* Header — matches "Manage speakers" caption pattern */}
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: 6,
+            padding: '7px 9px 5px',
+          }}>
+            <Icon name="sparkle-mini" size={11} stroke={2.4} style={{ color: 'var(--text-3)' }}/>
+            <span style={{
+              fontSize: 11, color: 'var(--text-3)',
+              textTransform: 'uppercase', letterSpacing: 0.4, fontWeight: 600,
+            }}>AI Suggestion</span>
+          </div>
+          {/* Body — name + org, same scale as MenuItem text */}
+          <div style={{ padding: '0 9px 7px' }}>
+            <div style={{ fontSize: 12.5, fontWeight: 550, color: 'var(--text)', letterSpacing: -0.1 }}>{sug.name}</div>
+            <div style={{ fontSize: 11.5, color: 'var(--text-3)', marginTop: 1 }}>{sug.org}</div>
+          </div>
+          <div style={{ height: 1, background: 'var(--border)', margin: '2px 4px' }}/>
+          {/* Actions — exact MenuItem styling */}
+          <MenuRow icon="check" onClick={onAccept}>Apply</MenuRow>
+          <MenuRow icon="x" onClick={onDismiss}>Dismiss</MenuRow>
+        </div>
+      )}
+    </span>
+  );
+};
+
+// ═══════════════════════════════════════════════════════════════
+// VARIATION 3 — Batch banner above the speaker bar
+//   Single quiet banner: "AI identified 3 speakers · Review →"
+//   Expanding into a row of suggestion chips with inline accept/dismiss.
+//   Best when many suggestions arrive at once (full meeting).
+// ═══════════════════════════════════════════════════════════════
+const Variation3 = () => {
+  const [open, setOpen] = useState(true);
+  const [accepted, setAccepted] = useState({});
+  const [dismissed, setDismissed] = useState({});
+  const sugSpeakers = SPEAKERS.filter(s => s.suggestion && !accepted[s.id] && !dismissed[s.id]);
+  const acceptedCount = Object.keys(accepted).length;
+  return (
+    <div>
+      {sugSpeakers.length > 0 && (
+        <div style={{
+          padding: '10px 24px', borderBottom: '1px solid var(--border)',
+          background: 'color-mix(in oklch, var(--accent-2) 8%, var(--surface))',
+          display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap',
+        }}>
+          <span style={{
+            display: 'inline-flex', alignItems: 'center', gap: 6,
+            fontSize: 11.5, fontWeight: 600, color: 'var(--accent-2)',
+            textTransform: 'uppercase', letterSpacing: 0.4,
+          }}>
+            <Icon name="sparkle-mini" size={11} stroke={2.4}/>
+            AI Suggestions
+          </span>
+          <span style={{ fontSize: 12, color: 'var(--text-2)' }}>
+            {sugSpeakers.length} speaker{sugSpeakers.length > 1 ? 's' : ''} matched from your contacts
+          </span>
+          {open && (
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {sugSpeakers.map(sp => (
+                <V3Pill key={sp.id} sp={sp}
+                  onAccept={() => setAccepted(p => ({ ...p, [sp.id]: true }))}
+                  onDismiss={() => setDismissed(p => ({ ...p, [sp.id]: true }))}/>
+              ))}
+            </div>
+          )}
+          <div style={{ flex: 1 }}/>
+          <button onClick={() => {
+            const next = { ...accepted };
+            sugSpeakers.forEach(s => { next[s.id] = true; });
+            setAccepted(next);
+          }} style={{
+            padding: '4px 10px', borderRadius: 6,
+            border: '1px solid color-mix(in oklch, var(--accent-2) 50%, var(--border))',
+            background: 'color-mix(in oklch, var(--accent-2) 18%, transparent)',
+            color: 'var(--accent-2)', fontSize: 11.5, fontWeight: 550, cursor: 'pointer',
+          }}>Apply all</button>
+          <button onClick={() => setOpen(o => !o)} style={{
+            width: 22, height: 22, border: 'none', background: 'transparent',
+            color: 'var(--text-3)', cursor: 'pointer', borderRadius: 4,
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+          }} title={open ? 'Collapse' : 'Expand'}>
+            <Icon name="chevron-down" size={13} style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 160ms' }}/>
+          </button>
+        </div>
+      )}
+      <BarShell hint={acceptedCount > 0 ? `${acceptedCount} renamed via AI` : 'Click to filter · hover for actions'}>
+        {SPEAKERS.map(sp => {
+          const acc = accepted[sp.id];
+          const sug = sp.suggestion;
+          const stillPending = sug && !acc && !dismissed[sp.id];
+          if (acc) {
+            return (
+              <span key={sp.id} style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                height: 24, padding: '0 9px', fontSize: 11.5, fontWeight: 550,
+                background: `color-mix(in oklch, ${sp.color} 14%, transparent)`,
+                color: sp.color, borderRadius: 999, border: '1px solid transparent',
+              }}>
+                <span style={{ width: 5, height: 5, borderRadius: 3, background: sp.color }}/>
+                {sug.name}
+                <span style={{ fontSize: 10.5, color: 'color-mix(in oklch, currentColor 70%, transparent)', fontWeight: 400 }}>· {sug.org}</span>
+              </span>
+            );
+          }
+          return <Chip key={sp.id} sp={sp} hasSparkle={stillPending && !open}/>;
+        })}
+      </BarShell>
+    </div>
+  );
+};
+const V3Pill = ({ sp, onAccept, onDismiss }) => (
+  <span style={{
+    display: 'inline-flex', alignItems: 'center', gap: 0,
+    height: 24, borderRadius: 999, overflow: 'hidden',
+    border: `1px solid color-mix(in oklch, ${sp.color} 40%, var(--border))`,
+    background: 'var(--surface)',
+  }}>
+    <span style={{
+      display: 'inline-flex', alignItems: 'center', gap: 5,
+      padding: '0 8px 0 7px', height: '100%',
+      fontSize: 11.5, color: sp.color, fontWeight: 550,
+      borderRight: '1px solid var(--border)',
+    }}>
+      <span style={{ width: 5, height: 5, borderRadius: 3, background: sp.color }}/>
+      {sp.label}
+    </span>
+    <span style={{ padding: '0 8px', fontSize: 11.5, color: 'var(--text)', fontWeight: 500 }}>
+      → {sp.suggestion.name}
+    </span>
+    <button onClick={onAccept} title="Accept" style={{
+      width: 22, height: 22, border: 'none', background: 'transparent',
+      color: 'var(--accent-2)', cursor: 'pointer',
+      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+      borderLeft: '1px solid var(--border)',
+    }}><Icon name="check" size={11} stroke={2.4}/></button>
+    <button onClick={onDismiss} title="Dismiss" style={{
+      width: 22, height: 22, border: 'none', background: 'transparent',
+      color: 'var(--text-3)', cursor: 'pointer',
+      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+      borderLeft: '1px solid var(--border)',
+    }}><Icon name="x" size={10} stroke={2.4}/></button>
+  </span>
+);
+
+// ═══════════════════════════════════════════════════════════════
+// VARIATION 4 — Suggestion as a "sub-chip" rail beneath the bar
+//   Speaker bar stays clean. A second, lighter rail underneath shows
+//   only suggestions as Slot → Suggested arrows. Dismisses to nothing.
+//   Disappears entirely once all are resolved. Most discoverable, least intrusive.
+// ═══════════════════════════════════════════════════════════════
+const Variation4 = () => {
+  const [accepted, setAccepted] = useState({});
+  const [dismissed, setDismissed] = useState({});
+  const pending = SPEAKERS.filter(s => s.suggestion && !accepted[s.id] && !dismissed[s.id]);
+  return (
+    <div>
+      <BarShell>
+        {SPEAKERS.map(sp => {
+          const acc = accepted[sp.id];
+          if (acc) {
+            return (
+              <span key={sp.id} style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                height: 24, padding: '0 9px', fontSize: 11.5, fontWeight: 550,
+                background: `color-mix(in oklch, ${sp.color} 14%, transparent)`,
+                color: sp.color, borderRadius: 999, border: '1px solid transparent',
+              }}>
+                <span style={{ width: 5, height: 5, borderRadius: 3, background: sp.color }}/>
+                {sp.suggestion.name}
+              </span>
+            );
+          }
+          return <Chip key={sp.id} sp={sp} hasSparkle={!!sp.suggestion && !dismissed[sp.id]}/>;
+        })}
+      </BarShell>
+      {pending.length > 0 && (
+        <div style={{
+          padding: '6px 24px 8px', borderBottom: '1px solid var(--border)',
+          background: 'var(--bg)',
+          display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap',
+          fontSize: 11.5,
+        }}>
+          <span style={{
+            display: 'inline-flex', alignItems: 'center', gap: 5,
+            fontSize: 10.5, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: 0.4, fontWeight: 600,
+            paddingRight: 4,
+          }}>
+            <Icon name="sparkle-mini" size={10} stroke={2.4} style={{ color: 'var(--accent-2)' }}/>
+            Suggested
+          </span>
+          {pending.map(sp => (
+            <V4Row key={sp.id} sp={sp}
+              onAccept={() => setAccepted(p => ({ ...p, [sp.id]: true }))}
+              onDismiss={() => setDismissed(p => ({ ...p, [sp.id]: true }))}/>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+const V4Row = ({ sp, onAccept, onDismiss }) => {
+  const [hover, setHover] = useState(false);
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 22 }}
+      onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+      <span style={{
+        display: 'inline-flex', alignItems: 'center', gap: 4,
+        fontSize: 11, color: sp.color, fontWeight: 550,
+      }}>
+        <span style={{ width: 4, height: 4, borderRadius: 2, background: sp.color }}/>
+        {sp.label}
+      </span>
+      <Icon name="arrow-down" size={10} style={{ color: 'var(--text-3)', transform: 'rotate(-90deg)' }}/>
+      <button onClick={onAccept} style={{
+        display: 'inline-flex', alignItems: 'center', gap: 5,
+        height: 22, padding: '0 8px',
+        fontSize: 11.5, fontWeight: 500, color: 'var(--text)',
+        background: hover
+          ? 'color-mix(in oklch, var(--accent-2) 14%, var(--surface))'
+          : 'var(--surface)',
+        border: hover
+          ? '1px solid color-mix(in oklch, var(--accent-2) 50%, var(--border))'
+          : '1px solid var(--border)',
+        borderRadius: 999, cursor: 'pointer', fontFamily: 'inherit',
+        transition: 'background 120ms, border-color 120ms',
+      }}>
+        {sp.suggestion.name}
+        <span style={{ color: 'var(--text-3)', fontWeight: 400, fontSize: 10.5 }}>{sp.suggestion.org}</span>
+        <Icon name="check" size={11} stroke={2.4} style={{ color: 'var(--accent-2)', marginLeft: 2 }}/>
+      </button>
+      <button onClick={onDismiss} title="Dismiss" style={{
+        width: 18, height: 18, borderRadius: 9, border: 'none',
+        background: 'transparent', color: 'var(--text-3)', cursor: 'pointer',
+        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+        opacity: hover ? 1 : 0.6,
+      }}><Icon name="x" size={10} stroke={2.2}/></button>
+      <span style={{ width: 1, height: 12, background: 'var(--border)', margin: '0 2px' }}/>
+    </span>
+  );
+};
+
+// ═══════════════════════════════════════════════════════════════
+// CURRENT (for reference) — Claude Code's version
+// ═══════════════════════════════════════════════════════════════
+const Current = () => (
+  <div style={{ position: 'relative' }}>
+    <BarShell>
+      {SPEAKERS.map(sp => <Chip key={sp.id} sp={sp} hasSparkle={!!sp.suggestion}/>)}
+    </BarShell>
+    <div style={{
+      position: 'absolute', top: 50, left: '50%', transform: 'translateX(-30%)',
+      minWidth: 230, padding: 14, borderRadius: 8,
+      background: 'var(--surface)', border: '1px solid var(--border-strong)',
+      boxShadow: '0 10px 30px rgba(0,0,0,0.45)',
+    }}>
+      <div style={{ fontSize: 10.5, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: 0.4, fontWeight: 600, marginBottom: 6 }}>
+        AI Suggestion
+      </div>
+      <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--text)', marginBottom: 12 }}>
+        김병국 (한화토탈 에저스)
+      </div>
+      <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+        <button style={{
+          padding: '5px 12px', borderRadius: 6, border: '1px solid var(--border-strong)',
+          background: 'var(--surface-2)', color: 'var(--text-2)', fontSize: 12, cursor: 'pointer',
+        }}>Dismiss</button>
+        <button style={{
+          padding: '5px 14px', borderRadius: 6, border: 'none',
+          background: '#2563eb', color: '#fff', fontSize: 12, fontWeight: 600, cursor: 'pointer',
+        }}>Apply</button>
+      </div>
+    </div>
+  </div>
+);
+
+// ═══════════════════════════════════════════════════════════════
+const App = () => (
+  <DesignCanvas title="Speaker AI Suggestion — Interface Variations" subtitle="Four alternatives matched to the existing dark Platoon design system. Hover/click chips to interact.">
+    <DCSection id="current" title="Current (Claude Code)" subtitle="Floating card breaks the chip flow; bright blue Apply is too dominant for a soft AI hint.">
+      <DCArtboard id="cur" label="Current state" width={1180} height={140} background="var(--bg)">
+        <Current/>
+      </DCArtboard>
+    </DCSection>
+
+    <DCSection id="v1" title="01 · Inline ghost-text" subtitle="Suggestion lives INSIDE the chip as Slot → Name with shimmer. Tab/click to accept. Native to the chip metaphor; zero floating UI.">
+      <DCArtboard id="v1a" label="At rest" width={1180} height={120} background="var(--bg)">
+        <Variation1/>
+      </DCArtboard>
+    </DCSection>
+
+    <DCSection id="v2" title="02 · Sparkle hover popover" subtitle="Tiny ✦ badge marks chips with a suggestion. Click reveals a popover that mirrors the existing hover-menu styling. Replaces the bright Apply button with a quiet text row.">
+      <DCArtboard id="v2a" label="Popover open on Client 1" width={1180} height={250} background="var(--bg)">
+        <Variation2/>
+      </DCArtboard>
+    </DCSection>
+
+    <DCSection id="v3" title="03 · Batch banner" subtitle="A subtle banner above the speaker bar groups all suggestions. Each is a slot→name pill with check / dismiss. 'Apply all' for power users. Best when many fire at once.">
+      <DCArtboard id="v3a" label="3 suggestions pending" width={1180} height={160} background="var(--bg)">
+        <Variation3/>
+      </DCArtboard>
+    </DCSection>
+
+    <DCSection id="v4" title="04 · Suggestion sub-rail" subtitle="Speaker bar stays untouched. A lighter rail underneath shows only Slot → Suggested rows. Disappears once all are resolved. Most discoverable, least intrusive.">
+      <DCArtboard id="v4a" label="Sub-rail" width={1180} height={150} background="var(--bg)">
+        <Variation4/>
+      </DCArtboard>
+    </DCSection>
+  </DesignCanvas>
+);
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

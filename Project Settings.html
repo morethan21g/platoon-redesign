@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Platoon — Project Settings</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #0e0f12;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Pretendard Variable", Pretendard, sans-serif;
+  }
+  #root { height: 100vh; width: 100vw; }
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 5px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="primitives.jsx"></script>
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="project-home-data.jsx"></script>
+<script type="text/babel" src="project-home-shared.jsx"></script>
+<script type="text/babel" src="project-settings-sidebars.jsx"></script>
+<script type="text/babel" src="project-settings.jsx"></script>
+
+<script type="text/babel">
+  const App = () => (
+    <DesignCanvas
+      title="Project Settings — Page (B option)"
+      subtitle="Settings moved out of a modal into a dedicated page. Top section compares three sidebar approaches; bottom section walks through every sub-section."
+    >
+      <DCSection
+        id="sidebar-compare"
+        title="Sidebar approach — A vs B vs C"
+        subtitle="Same Settings page, three nav strategies. All show the Team Members tab so they're directly comparable."
+      >
+        <DCArtboard id="cmp-a" label="A · Two-column (current)" width={1320} height={920}
+          data-screen-label="Compare A · Two-column">
+          <ProjectSettingsPage initialTab="team" variant="two-column"/>
+        </DCArtboard>
+        <DCArtboard id="cmp-b" label="B · Indented expand (recommended)" width={1320} height={920}
+          data-screen-label="Compare B · Indented expand">
+          <ProjectSettingsPage initialTab="team" variant="expand"/>
+        </DCArtboard>
+        <DCArtboard id="cmp-c" label="C · Sidebar replace" width={1320} height={920}
+          data-screen-label="Compare C · Sidebar replace">
+          <ProjectSettingsPage initialTab="team" variant="replace"/>
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection
+        id="settings"
+        title="Project Settings — All sub-sections (Variant A)"
+        subtitle="Each artboard is the same page with a different sub-section selected."
+      >
+        <DCArtboard id="details" label="01 · Project Details" width={1320} height={920}
+          data-screen-label="01 Settings · Project Details">
+          <ProjectSettingsPage initialTab="details"/>
+        </DCArtboard>
+        <DCArtboard id="team" label="02 · Team Members" width={1320} height={920}
+          data-screen-label="02 Settings · Team Members">
+          <ProjectSettingsPage initialTab="team"/>
+        </DCArtboard>
+        <DCArtboard id="hypotheses" label="03 · Key Hypotheses" width={1320} height={920}
+          data-screen-label="03 Settings · Key Hypotheses">
+          <ProjectSettingsPage initialTab="hypotheses"/>
+        </DCArtboard>
+        <DCArtboard id="documents" label="04 · Project Documents" width={1320} height={920}
+          data-screen-label="04 Settings · Project Documents">
+          <ProjectSettingsPage initialTab="documents"/>
+        </DCArtboard>
+        <DCArtboard id="sourcing" label="05 · Sourcing" width={1320} height={920}
+          data-screen-label="05 Settings · Sourcing">
+          <ProjectSettingsPage initialTab="sourcing"/>
+        </DCArtboard>
+        <DCArtboard id="archive" label="06 · Danger Zone" width={1320} height={920}
+          data-screen-label="06 Settings · Archive">
+          <ProjectSettingsPage initialTab="archive"/>
+        </DCArtboard>
+      </DCSection>
+    </DesignCanvas>
+  );
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
